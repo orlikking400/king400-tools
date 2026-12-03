@@ -82,27 +82,27 @@
 
 > Windows עלול להציג אזהרת SmartScreen כי הקבצים לא חתומים דיגיטלית. לוחצים **More info** ← **Run anyway**.
 
-| תוכנה | מה היא עושה | קובץ ב-Releases |
+| תוכנה | מה היא עושה | הורדה |
 |---|---|---|
-| חילוץ כתוביות (HebSubExtractor) | מחלץ כתוביות מתוך קובצי וידאו | HebSubExtractor-v4.exe (99MB) |
-| עורך דיסקים | עריכת תגיות, מספרי דיסקים ועטיפות לאלבומים | Disc-Editor-v8.exe (16MB) |
-| עורך עטיפות | חיתוך, יישור ותיקון של עטיפות סרוקות או מצולמות, עם זיהוי טקסט בעברית | Cover-Editor.exe (13MB) |
-| ממיר אלבומים ל-MP3 | המרת אלבום שלם ל-MP3 ב-320kbps | AlbumConverter-MP3-320-v4.exe (57MB) |
-| שומר אלבומים מ-iTunes | שמירת אלבומים מ-iTunes כ-MP3 ב-320kbps | iTunes-Album-Saver-320.exe (57MB) |
-| מעקב הורדות iTunes | עוקב אחרי הורדות iTunes ומטפל בהן כשהן מסתיימות | iTunes-Download-Monitor-v5.exe (2MB) |
-| HebPoster | העלאת קבצים ליוזנט (NNTP + yEnc) | HebPoster-v5.exe (7MB) |
-| NZB Doctor | בודק ומתקן הורדות NZB: מאתר חלקים חסרים ומשחזר עם PAR2 | NZBDoctor.exe (7MB) |
-| אורות חיים | שליטה בתאורת RGB של המחשב: אפקטים כמו קשת חיה וניצוצות, הדלקה עם עליית המחשב | RGB-Lights-v3.exe (6MB) |
-| מחסן King (מחשב) | מנהל סיסמאות ורישיונות למחשב, עם גיבוי מוצפן | King-Vault-v2.exe (6MB) |
-| תפריט קליק ימני מלא | מחזיר את התפריט המלא של Windows 10 בקליק ימני ב-Windows 11, ומוסיף קיצורים | Right-Click-Menu-v4.exe (2MB) |
-| ניקוי והפעלה מחדש של Edge | סוגר את Edge לגמרי, מנקה ומפעיל מחדש | Edge-Clean-Restart.exe (2MB) |
-| סגירת כל הטאבים | סוגר את כל הטאבים ב-Chrome וב-Edge בלחיצה אחת | Close-All-Tabs-Chrome-Edge.exe (2MB) |
-| סגירת כל התיקיות | סוגר את כל חלונות סייר הקבצים הפתוחים | Close-All-Folders.exe (1.5MB) |
-| סידור תוכנות | מסדר קובצי התקנה לתיקיות לפי סוג | Organize-Programs.exe (2MB) |
-| מחסן King (אנדרואיד) | מנהל הסיסמאות לטלפון | King-Vault-Android.apk (28KB) |
-| מטשטש (אנדרואיד) | טשטוש פרטים בתמונות | Blur-Android.apk (19KB) |
+| חילוץ כתוביות (HebSubExtractor) | מחלץ כתוביות מתוך קובצי וידאו | [⬇️ HebSubExtractor-v4.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/HebSubExtractor-v4.exe) (99MB) |
+| עורך דיסקים | עריכת תגיות, מספרי דיסקים ועטיפות לאלבומים | [⬇️ Disc-Editor-v8.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Disc-Editor-v8.exe) (16MB) |
+| עורך עטיפות | חיתוך, יישור ותיקון של עטיפות סרוקות או מצולמות, עם זיהוי טקסט בעברית | [⬇️ Cover-Editor.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Cover-Editor.exe) (13MB) |
+| ממיר אלבומים ל-MP3 | המרת אלבום שלם ל-MP3 ב-320kbps | [⬇️ AlbumConverter-MP3-320-v4.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/AlbumConverter-MP3-320-v4.exe) (57MB) |
+| שומר אלבומים מ-iTunes | שמירת אלבומים מ-iTunes כ-MP3 ב-320kbps | [⬇️ iTunes-Album-Saver-320.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/iTunes-Album-Saver-320.exe) (57MB) |
+| מעקב הורדות iTunes | עוקב אחרי הורדות iTunes ומטפל בהן כשהן מסתיימות | [⬇️ iTunes-Download-Monitor-v5.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/iTunes-Download-Monitor-v5.exe) (2MB) |
+| HebPoster | העלאת קבצים ליוזנט (NNTP + yEnc) | [⬇️ HebPoster-v5.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/HebPoster-v5.exe) (7MB) |
+| NZB Doctor | בודק ומתקן הורדות NZB: מאתר חלקים חסרים ומשחזר עם PAR2 | [⬇️ NZBDoctor.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/NZBDoctor.exe) (7MB) |
+| אורות חיים | שליטה בתאורת RGB של המחשב: אפקטים כמו קשת חיה וניצוצות, הדלקה עם עליית המחשב | [⬇️ RGB-Lights-v3.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/RGB-Lights-v3.exe) (6MB) |
+| מחסן King (מחשב) | מנהל סיסמאות ורישיונות למחשב, עם גיבוי מוצפן | [⬇️ King-Vault-v2.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/King-Vault-v2.exe) (6MB) |
+| תפריט קליק ימני מלא | מחזיר את התפריט המלא של Windows 10 בקליק ימני ב-Windows 11, ומוסיף קיצורים | [⬇️ Right-Click-Menu-v4.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Right-Click-Menu-v4.exe) (2MB) |
+| ניקוי והפעלה מחדש של Edge | סוגר את Edge לגמרי, מנקה ומפעיל מחדש | [⬇️ Edge-Clean-Restart.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Edge-Clean-Restart.exe) (2MB) |
+| סגירת כל הטאבים | סוגר את כל הטאבים ב-Chrome וב-Edge בלחיצה אחת | [⬇️ Close-All-Tabs-Chrome-Edge.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Close-All-Tabs-Chrome-Edge.exe) (2MB) |
+| סגירת כל התיקיות | סוגר את כל חלונות סייר הקבצים הפתוחים | [⬇️ Close-All-Folders.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Close-All-Folders.exe) (1.5MB) |
+| סידור תוכנות | מסדר קובצי התקנה לתיקיות לפי סוג | [⬇️ Organize-Programs.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Organize-Programs.exe) (2MB) |
+| מחסן King (אנדרואיד) | מנהל הסיסמאות לטלפון | [⬇️ King-Vault-Android.apk](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/King-Vault-Android.apk) (28KB) |
+| מטשטש (אנדרואיד) | טשטוש פרטים בתמונות | [⬇️ Blur-Android.apk](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Blur-Android.apk) (19KB) |
 
-כל ההורדות במקום אחד: [דף ה-Releases](https://github.com/orlikking400/king400-tools/releases/latest)
+כל התוכנות נמצאות גם בתיקייה [downloads/programs](downloads/programs).
 
 ## עוד בתיקייה
 

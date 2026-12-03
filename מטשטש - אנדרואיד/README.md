@@ -11,7 +11,7 @@
 
 ## הפעלה
 
-- להתקנה בטלפון: מורידים מ[דף ה-Releases](https://github.com/orlikking400/king400-tools/releases/latest) את מטשטש.apk
+- להתקנה בטלפון: [⬇️ Blur-Android.apk](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Blur-Android.apk)
 - או לפתוח את `index.html` בדפדפן.
 
 ## דרישות
