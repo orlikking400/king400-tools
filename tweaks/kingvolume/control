@@ -1,8 +1,8 @@
 Package: com.king400.kingvolume
 Name: KingVolume - ווליום יפה
-Version: 1.0.0
+Version: 1.1.0
 Architecture: iphoneos-arm64
-Description: מחליף את חלון הווליום של iOS בגלולה מעוצבת למעלה, עם צבע מדורג, אחוזים ואנימציה רכה.
+Description: חלון ווליום מעוצב: כוס זכוכית שקופה בצד המסך שמתמלאת כמו בירה, עם גלים, בועות, קצף ו-16 שלבים כמו באנדרואיד. או גלולה קטנה למעלה.
 Maintainer: king400
 Author: king400
 Section: Tweaks
