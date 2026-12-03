@@ -9,3 +9,4 @@ __pycache__/
 *.mp3
 דוח*.html
 *.json
+!tweaks/dist/*.deb

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>entry</key><dict>
+ <key>cell</key><string>PSLinkCell</string>
+ <key>label</key><string>KingVolume</string>
+ <key>icon</key><string>KingVolume/icon.png</string>
+</dict>
+<key>title</key><string>KingVolume</string>
+<key>items</key><array>
+ <dict><key>cell</key><string>PSGroupCell</string>
+  <key>footerText</key><string>גלולת ווליום מעוצבת בראש המסך, במקום חלון הווליום של iOS.</string></dict>
+ <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>פעיל</string>
+  <key>key</key><string>enabled</string><key>default</key><true/>
+  <key>defaults</key><string>com.king400.kingvolume</string>
+  <key>PostNotification</key><string>com.king400.kingvolume/prefs</string></dict>
+ <dict><key>cell</key><string>PSGroupCell</string><key>label</key><string>צבע</string></dict>
+ <dict><key>cell</key><string>PSSegmentCell</string>
+  <key>key</key><string>theme</string><key>default</key><integer>0</integer>
+  <key>defaults</key><string>com.king400.kingvolume</string>
+  <key>PostNotification</key><string>com.king400.kingvolume/prefs</string>
+  <key>validValues</key><array><integer>0</integer><integer>1</integer><integer>2</integer><integer>3</integer><integer>4</integer></array>
+  <key>validTitles</key><array><string>סגול</string><string>ירוק</string><string>כחול</string><string>קשת</string><string>לבן</string></array></dict>
+ <dict><key>cell</key><string>PSGroupCell</string></dict>
+ <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>רטט קל במינימום ובמקסימום</string>
+  <key>key</key><string>haptics</string><key>default</key><true/>
+  <key>defaults</key><string>com.king400.kingvolume</string>
+  <key>PostNotification</key><string>com.king400.kingvolume/prefs</string></dict>
+ <dict><key>cell</key><string>PSGroupCell</string><key>footerText</key><string>KingVolume 1.0.0 · נוצר ע״י king400</string></dict>
+</array></dict></plist>

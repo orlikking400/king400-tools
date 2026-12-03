@@ -1,0 +1,11 @@
+Package: com.king400.kingvolume
+Name: KingVolume - ווליום יפה
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: מחליף את חלון הווליום של iOS בגלולה מעוצבת למעלה, עם צבע מדורג, אחוזים ואנימציה רכה.
+Maintainer: king400
+Author: king400
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader, firmware (>= 15.0)
+Depiction: https://orlikking400.github.io/repo/depictions/kingvolume.html
+Icon: https://orlikking400.github.io/repo/icons/kingvolume.png
