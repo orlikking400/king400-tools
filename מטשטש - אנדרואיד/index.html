@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>מטשטש</title>
+<style>
+  :root { --bg:#0f141c; --bar:#1a2130; --btn:#273248; --text:#eef3fb; --muted:#93a1b8; --accent:#38bdf8; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:"Segoe UI",Roboto,Arial,sans-serif; overflow:hidden; touch-action:none; }
+  .app { display:flex; flex-direction:column; height:100%; }
+  .bar { display:flex; gap:6px; align-items:center; padding:8px; background:var(--bar); flex-wrap:wrap; }
+  .bar .sp { flex:1; }
+  button { border:0; border-radius:12px; background:var(--btn); color:var(--text); font-size:15px; padding:9px 12px; font-family:inherit; }
+  button.on { background:var(--accent); color:#04263a; font-weight:700; }
+  button.main { background:var(--accent); color:#04263a; font-weight:700; }
+  button:disabled { opacity:.4; }
+  .stage { flex:1; position:relative; display:grid; place-items:center; overflow:hidden; }
+  canvas#view { max-width:100%; max-height:100%; touch-action:none; box-shadow:0 0 0 1px #2c3850; }
+  .empty { text-align:center; padding:30px; color:var(--muted); line-height:1.7; }
+  .empty h1 { color:var(--text); margin:6px 0; } .empty .big { font-size:64px; }
+  .row { display:flex; align-items:center; gap:8px; padding:6px 10px; background:var(--bar); }
+  .row label { color:var(--muted); font-size:13px; min-width:52px; }
+  input[type=range] { flex:1; accent-color:var(--accent); }
+  .seg { display:flex; gap:6px; }
+  .toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:#000c; padding:10px 18px; border-radius:999px; display:none; font-size:14px; z-index:9; white-space:nowrap; }
+  .cursor { position:absolute; border:2px solid #fff; border-radius:50%; pointer-events:none; display:none; box-shadow:0 0 0 1px #000; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar">
+    <button id="open" class="main">📂 תמונה</button>
+    <button id="undo" disabled>↶ בטל</button>
+    <button id="redo" disabled>↷</button>
+    <button id="reset" disabled>⟲ מקור</button>
+    <span class="sp"></span>
+    <button id="save" disabled>💾 שמור</button>
+    <button id="share" class="main" disabled>📤 שתף</button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="empty" id="empty">
+      <div class="big">🫥</div>
+      <h1>מטשטש</h1>
+      <p>פתח צילום מסך או תמונה, ו<b>העבר אצבע</b> על מה שאתה רוצה להסתיר –<br>אימייל, סיסמה, טלפון, כתובת, פנים, מספר רכב…</p>
+      <p>טיפ: בגלריה / אחרי צילום מסך ← <b>שתף ← מטשטש</b></p>
+    </div>
+    <canvas id="view" hidden></canvas>
+    <div class="cursor" id="cursor"></div>
+  </div>
+  <div class="row"><label>כלי</label>
+    <div class="seg"><button id="t-brush" class="on">✋ מריחה</button><button id="t-rect">▭ ריבוע</button></div></div>
+  <div class="row"><label>סוג</label>
+    <div class="seg"><button id="m-blur" class="on">💧 טשטוש</button><button id="m-pix">▦ פיקסלים</button><button id="m-black">■ שחור</button></div></div>
+  <div class="row"><label>גודל</label><input id="size" type="range" min="10" max="160" value="50"></div>
+  <div class="row"><label>חוזק</label><input id="strength" type="range" min="1" max="10" value="7"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const view = $('view');
+const vctx = view.getContext('2d');
+let orig = null;      // canvas – התמונה המקורית (רזולוציה מלאה)
+let work = null;      // canvas – התוצאה
+let fx = null;        // canvas – האפקט המלא (טשטוש/פיקסלים/שחור) על כל התמונה
+let tool = 'brush';
+let mode = 'blur';
+const undoStack = []; const redoStack = [];
+const MAXDIM = 4096;
+
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (e.style.display = 'none'), 2500); }
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+function loadDataURL(url) {
+  const img = new Image();
+  img.onload = () => {
+    let w = img.naturalWidth; let h = img.naturalHeight;
+    const k = Math.min(1, MAXDIM / Math.max(w, h));
+    w = Math.round(w * k); h = Math.round(h * k);
+    orig = mk(w, h); orig.getContext('2d').drawImage(img, 0, 0, w, h);
+    work = mk(w, h); work.getContext('2d').drawImage(orig, 0, 0);
+    undoStack.length = 0; redoStack.length = 0;
+    buildFx();
+    $('empty').hidden = true; view.hidden = false;
+    fit(); redraw(); buttons();
+  };
+  img.onerror = () => toast('לא הצלחתי לפתוח את התמונה');
+  img.src = url;
+}
+window.loadDataURL = loadDataURL;
+
+// האפקט מחושב פעם אחת לכל התמונה; המריחה "חושפת" אותו רק איפה שהאצבע עברה
+function buildFx() {
+  if (!orig) return;
+  const s = Number($('strength').value);
+  const w = orig.width; const h = orig.height;
+  const base = Math.max(w, h) / 1000;
+  fx = mk(w, h);
+  const c = fx.getContext('2d');
+  if (mode === 'black') {
+    c.fillStyle = '#111'; c.fillRect(0, 0, w, h);
+  } else if (mode === 'pix') {
+    const block = Math.max(4, Math.round(base * (4 + s * 3.5)));
+    const small = mk(Math.max(1, Math.ceil(w / block)), Math.max(1, Math.ceil(h / block)));
+    const sc = small.getContext('2d'); sc.imageSmoothingEnabled = true; sc.drawImage(orig, 0, 0, small.width, small.height);
+    c.imageSmoothingEnabled = false; c.drawImage(small, 0, 0, small.width * block, small.height * block);
+  } else {
+    // טשטוש חזק: מקטינים, מטשטשים ומגדילים – לא ניתן לשחזר טקסט
+    const r = base * (3 + s * 3);
+    const dn = Math.max(2, Math.round(r / 3));
+    const small = mk(Math.max(1, Math.round(w / dn)), Math.max(1, Math.round(h / dn)));
+    const sc = small.getContext('2d'); sc.filter = `blur(${Math.max(1, r / dn)}px)`; sc.drawImage(orig, 0, 0, small.width, small.height);
+    c.filter = `blur(${Math.max(1, r / 3)}px)`; c.drawImage(small, 0, 0, w, h); c.filter = 'none';
+  }
+}
+
+function fit() {
+  if (!work) return;
+  const st = $('stage').getBoundingClientRect();
+  const k = Math.min(st.width / work.width, st.height / work.height);
+  view.width = Math.round(work.width * Math.min(k, 1) * devicePixelRatio);
+  view.height = Math.round(work.height * Math.min(k, 1) * devicePixelRatio);
+  view.style.width = `${Math.round(work.width * Math.min(k, 1))}px`;
+  view.style.height = `${Math.round(work.height * Math.min(k, 1))}px`;
+}
+let rectPreview = null;
+function redraw() {
+  if (!work) return;
+  vctx.imageSmoothingEnabled = true;
+  vctx.drawImage(work, 0, 0, view.width, view.height);
+  if (rectPreview) {
+    const sx = view.width / work.width;
+    const [x, y, w, h] = rectPreview;
+    vctx.save(); vctx.beginPath(); vctx.rect(x * sx, y * sx, w * sx, h * sx); vctx.clip();
+    vctx.drawImage(fx, 0, 0, view.width, view.height); vctx.restore();
+    vctx.strokeStyle = '#38bdf8'; vctx.lineWidth = 2 * devicePixelRatio; vctx.setLineDash([8, 6]);
+    vctx.strokeRect(x * sx, y * sx, w * sx, h * sx); vctx.setLineDash([]);
+  }
+}
+window.addEventListener('resize', () => { fit(); redraw(); });
+
+function snapshot() { const c = mk(work.width, work.height); c.getContext('2d').drawImage(work, 0, 0); return c; }
+function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 15) undoStack.shift(); redoStack.length = 0; buttons(); }
+function buttons() {
+  $('undo').disabled = !undoStack.length; $('redo').disabled = !redoStack.length;
+  for (const id of ['reset', 'save', 'share']) $(id).disabled = !work;
+}
+$('undo').onclick = () => { if (!undoStack.length) return; redoStack.push(snapshot()); const c = undoStack.pop(); work.getContext('2d').drawImage(c, 0, 0); redraw(); buttons(); };
+$('redo').onclick = () => { if (!redoStack.length) return; undoStack.push(snapshot()); const c = redoStack.pop(); work.getContext('2d').drawImage(c, 0, 0); redraw(); buttons(); };
+$('reset').onclick = () => { if (!work) return; pushUndo(); work.getContext('2d').drawImage(orig, 0, 0); redraw(); };
+
+// ---------- ציור ----------
+function toImg(e) {
+  const r = view.getBoundingClientRect();
+  return [(e.clientX - r.left) / r.width * work.width, (e.clientY - r.top) / r.height * work.height];
+}
+const brushR = () => Number($('size').value) / 2 * (work.width / view.getBoundingClientRect().width);
+function stamp(x0, y0, x1, y1) {
+  const c = work.getContext('2d');
+  const r = brushR();
+  c.save(); c.beginPath();
+  // קו עבה = עיגולים לאורך הקו
+  const d = Math.hypot(x1 - x0, y1 - y0); const n = Math.max(1, Math.ceil(d / (r / 3)));
+  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; const y = y0 + (y1 - y0) * i / n; c.moveTo(x + r, y); c.arc(x, y, r, 0, Math.PI * 2); }
+  c.clip(); c.drawImage(fx, 0, 0); c.restore();
+}
+let drawing = false; let last = null; let start = null;
+const cur = $('cursor');
+function showCursor(e) {
+  if (tool !== 'brush') { cur.style.display = 'none'; return; }
+  const size = Number($('size').value);
+  const st = $('stage').getBoundingClientRect();
+  cur.style.width = cur.style.height = `${size}px`;
+  cur.style.left = `${e.clientX - st.left - size / 2}px`; cur.style.top = `${e.clientY - st.top - size / 2}px`;
+  cur.style.display = 'block';
+}
+view.addEventListener('pointerdown', (e) => {
+  if (!work) return;
+  view.setPointerCapture(e.pointerId);
+  drawing = true; pushUndo();
+  const p = toImg(e); last = p; start = p;
+  if (tool === 'brush') { stamp(p[0], p[1], p[0], p[1]); redraw(); }
+  showCursor(e);
+});
+view.addEventListener('pointermove', (e) => {
+  if (!drawing) return;
+  const p = toImg(e);
+  if (tool === 'brush') { stamp(last[0], last[1], p[0], p[1]); last = p; redraw(); }
+  else { rectPreview = [Math.min(start[0], p[0]), Math.min(start[1], p[1]), Math.abs(p[0] - start[0]), Math.abs(p[1] - start[1])]; redraw(); }
+  showCursor(e);
+});
+const end = () => {
+  if (!drawing) return;
+  drawing = false; cur.style.display = 'none';
+  if (tool === 'rect' && rectPreview) {
+    const [x, y, w, h] = rectPreview;
+    if (w > 3 && h > 3) { const c = work.getContext('2d'); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.drawImage(fx, 0, 0); c.restore(); }
+    rectPreview = null; redraw();
+  }
+};
+view.addEventListener('pointerup', end);
+view.addEventListener('pointercancel', end);
+
+// ---------- כלים ----------
+const pick = (group, id) => { document.querySelectorAll(group).forEach((b) => b.classList.toggle('on', b.id === id)); };
+$('t-brush').onclick = () => { tool = 'brush'; pick('#t-brush,#t-rect', 't-brush'); };
+$('t-rect').onclick = () => { tool = 'rect'; pick('#t-brush,#t-rect', 't-rect'); };
+const setMode = (m, id) => { mode = m; pick('#m-blur,#m-pix,#m-black', id); buildFx(); };
+$('m-blur').onclick = () => setMode('blur', 'm-blur');
+$('m-pix').onclick = () => setMode('pix', 'm-pix');
+$('m-black').onclick = () => setMode('black', 'm-black');
+$('strength').onchange = buildFx;
+
+// ---------- פתיחה / שמירה / שיתוף (דרך אנדרואיד) ----------
+const hasBridge = typeof window.Blur !== 'undefined';
+$('open').onclick = () => { if (hasBridge) Blur.pickImage(); };
+function exportData() { return work.toDataURL('image/jpeg', 0.92).split(',')[1]; }
+$('save').onclick = () => { if (!work) return; toast('שומר…'); setTimeout(() => { const ok = Blur.saveImage(exportData(), false); toast(ok ? '✓ נשמר בגלריה (תיקיית "מטושטש")' : 'השמירה נכשלה'); }, 30); };
+$('share').onclick = () => { if (!work) return; toast('מכין…'); setTimeout(() => { Blur.saveImage(exportData(), true); }, 30); };
+window.addEventListener('load', () => { if (hasBridge) { const p = Blur.pendingImage(); if (p) loadDataURL(p); } });
+window.__incoming = () => { const p = Blur.pendingImage(); if (p) loadDataURL(p); };
+</script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>מחסן King</title>
+<style>
+  :root { --bg:#f4f2fb; --card:#fff; --text:#1d1b2c; --muted:#6c6886; --accent:#5b3fd6; --accent2:#ece7ff; --ok:#14804a; --bad:#c62828; --line:#e6e2f3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--text); }
+  .center { min-height:100vh; display:grid; place-items:center; padding:20px; }
+  .login { background:var(--card); border-radius:22px; padding:34px; width:min(440px,94vw); box-shadow:0 20px 50px rgba(60,40,140,.12); text-align:center; }
+  .login h1 { margin:6px 0; font-size:28px; } .lock { font-size:54px; }
+  input, select, textarea { font:inherit; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fbfaff; color:var(--text); width:100%; }
+  textarea { min-height:70px; resize:vertical; }
+  .btn { border:0; border-radius:999px; padding:10px 18px; font-size:15px; cursor:pointer; background:var(--accent2); color:var(--accent); font-weight:600; }
+  .btn.primary { background:var(--accent); color:#fff; } .btn.danger { background:#fde8e8; color:var(--bad); } .btn.small { padding:6px 12px; font-size:13px; }
+  .err { color:var(--bad); min-height:22px; margin-top:8px; font-size:14px; }
+  .muted { color:var(--muted); font-size:13px; }
+  header { position:sticky; top:0; z-index:5; background:var(--bg); padding:16px 24px 10px; }
+  .top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .top h2 { margin:0; font-size:22px; }
+  .search { flex:1; min-width:240px; font-size:20px; padding:14px 18px; border-radius:16px; border:2px solid #d9d1ff; background:#fff; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 12px; font-size:13px; cursor:pointer; direction:ltr; }
+  .chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  main { padding:6px 12px 30px; display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
+  header { padding:12px 12px 8px !important; } .top h2 { font-size:19px !important; } .search { min-width:100% !important; order:3; font-size:18px !important; }
+  .menu .btn { padding:9px 13px; } .f { grid-template-columns:78px 1fr auto !important; } .ic { font-size:20px !important; padding:6px 8px !important; }
+  .grid2 { grid-template-columns:88px 1fr !important; } dialog { max-height:90vh; overflow:auto; }
+  .card { background:var(--card); border-radius:18px; padding:16px; box-shadow:0 6px 18px rgba(60,40,140,.06); }
+  .card .head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .card .t { font-size:18px; font-weight:700; } .badge { font-size:11.5px; background:var(--accent2); color:var(--accent); border-radius:999px; padding:2px 9px; }
+  .f { display:grid; grid-template-columns:90px 1fr auto; align-items:center; gap:8px; margin-top:8px; font-size:14px; }
+  .f .k { color:var(--muted); } .f .v { direction:ltr; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:Consolas,monospace; }
+  .f .v.wrap { white-space:pre-wrap; font-family:inherit; direction:rtl; text-align:right; }
+  .ic { border:0; background:transparent; cursor:pointer; font-size:16px; padding:3px 6px; border-radius:8px; } .ic:hover { background:var(--accent2); }
+  .acts { display:flex; gap:6px; justify-content:flex-end; margin-top:10px; }
+  .empty { grid-column:1/-1; text-align:center; padding:50px; color:var(--muted); }
+  dialog { border:0; border-radius:20px; padding:22px; width:min(560px,94vw); box-shadow:0 30px 70px rgba(0,0,0,.25); }
+  dialog::backdrop { background:rgba(30,20,60,.35); }
+  .grid2 { display:grid; grid-template-columns:110px 1fr; gap:10px; align-items:center; }
+  .row { display:flex; gap:8px; align-items:center; }
+  .seg { display:flex; gap:6px; margin-bottom:12px; } .seg button { flex:1; }
+  .seg button.on { background:var(--accent); color:#fff; }
+  .strength { height:6px; border-radius:6px; background:#eee; margin-top:4px; overflow:hidden; } .strength i { display:block; height:100%; }
+  .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#1d1b2c; color:#fff; padding:10px 20px; border-radius:999px; display:none; z-index:20; }
+  .menu { display:flex; gap:8px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast"></div>
+<script src="core.js"></script>
+<script src="router.js"></script>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(t) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (e.style.display = 'none'), 2600); }
+const ERR = { 'bad-password': 'סיסמה ראשית שגויה', short: 'הסיסמה הראשית צריכה לפחות 8 תווים', locked: 'המחסן ננעל', csv: 'הקובץ לא נראה כמו ייצוא סיסמאות (CSV)', exists: 'כבר יש מחסן בשם הזה' };
+
+let entries = [];
+let q = '';
+let emailFilter = '';
+let kindFilter = '';
+
+// ---------- מסכי כניסה ----------
+let status = {};
+async function start() {
+  status = await api('/api/status');
+  if (status.unlocked) return loadMain();
+  if (!status.exists) return showChoose();
+  showUnlock();
+}
+const fname = (p) => (p || '').split(/[\\/]/).pop();
+function showChoose() {
+  const files = status.files || [];
+  $('#app').innerHTML = `<div class="center"><div class="login" style="width:min(560px,94vw)">
+    <div class="lock">👑</div><h1>מחסן King</h1>
+    <p class="muted">כל האימיילים, שמות המשתמש, הסיסמאות והרישיונות שלך – במקום אחד, בלי להתבלבל.<br>נשמר בקובץ <b>KingBackup</b> – אותו קובץ שתוסף King ב-Edge ממלא ממנו סיסמאות.</p>
+    ${files.length ? `<p style="text-align:right"><b>קבצי King שמצאתי במחשב:</b></p>` + files.map((f, i) => `<div class="f" style="grid-template-columns:1fr auto"><span class="v" title="${esc(f.path)}">📁 ${esc(f.name)} · ${new Date(f.mtime * 1000).toLocaleDateString('he-IL')}</span><button class="btn small" data-i="${i}">פתח</button></div>`).join('') : ''}
+    <div style="height:10px"></div><button class="btn" id="pick" style="width:100%">📂 פתח קובץ King מהטלפון / Drive / MEGA</button>
+    <div style="height:10px"></div><button class="btn primary" id="new" style="width:100%">＋ מחסן חדש</button>
+    <p class="muted">המחסן החדש נשמר בתוך האפליקציה. אפשר לשמור עותק לטלפון / Drive דרך "⋯ עוד ← גיבוי".</p></div></div>`;
+  document.querySelectorAll('[data-i]').forEach((b) => { b.onclick = async () => { await api('/api/select', { Path: files[Number(b.dataset.i)].path }); status = await api('/api/status'); showUnlock(); }; });
+  $('#new').onclick = showCreate;
+  $('#pick').onclick = async () => { const f = await bridgeCall('pickFile', 'kpv'); if (!f) return; await api('/api/select', { Path: f.uri, Name: f.name }); status = await api('/api/status'); showUnlock(); };
+}
+function showCreate() {
+  $('#app').innerHTML = `<div class="center"><div class="login">
+    <div class="lock">👑</div><h1>מחסן חדש</h1>
+    <p class="muted">בחר <b>סיסמה ראשית</b> אחת – איתה פותחים את המחסן (וגם את התוסף של King ב-Edge).</p>
+    <input id="p1" type="password" placeholder="סיסמה ראשית (לפחות 8 תווים)" autofocus>
+    <div style="height:8px"></div><input id="p2" type="password" placeholder="שוב, לאימות">
+    <p class="muted" style="color:#b45309">⚠️ אם תשכח את הסיסמה הראשית – אי אפשר לפתוח את המחסן. כתוב אותה על דף ושמור במקום בטוח.</p>
+    <button class="btn primary" id="go" style="width:100%">צור מחסן</button><div class="err" id="err"></div></div></div>`;
+  const go = async () => {
+    if ($('#p1').value !== $('#p2').value) { $('#err').textContent = 'הסיסמאות לא זהות'; return; }
+    try { await api('/api/create', { Pass: $('#p1').value }); status = await api('/api/status'); loadMain(); } catch (e) { $('#err').textContent = ERR[e.message] || e.message; }
+  };
+  $('#go').onclick = go; $('#p2').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+}
+function showUnlock() {
+  $('#app').innerHTML = `<div class="center"><div class="login">
+    <div class="lock">👑</div><h1>מחסן King</h1><p class="muted">📁 <span dir="ltr">${esc(status.name || fname(status.path))}</span> · הקלד את הסיסמה הראשית</p>
+    <input id="p1" type="password" placeholder="סיסמה ראשית" autofocus>
+    <div style="height:10px"></div><button class="btn primary" id="go" style="width:100%">פתח</button><div class="err" id="err"></div>
+    <p class="muted"><a href="#" id="other">קובץ אחר / מחסן חדש</a></p></div></div>`;
+  const go = async () => {
+    $('#go').disabled = true; $('#err').textContent = 'פותח…';
+    try { await api('/api/unlock', { Pass: $('#p1').value }); loadMain(); } catch (e) { $('#err').textContent = ERR[e.message] || e.message; $('#go').disabled = false; $('#p1').select(); }
+  };
+  $('#go').onclick = go; $('#p1').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+  $('#other').onclick = async (e) => { e.preventDefault(); status = await api('/api/status'); showChoose(); };
+}
+
+// ---------- המסך הראשי ----------
+async function loadMain() {
+  try { entries = (await api('/api/entries')) || []; } catch { return showUnlock(); }
+  $('#app').innerHTML = `<header>
+    <div class="top"><h2>👑 מחסן King</h2>
+      <input id="q" class="search" placeholder="🔍 חפש: Mega, Gmail, Steam, אימייל, שם משתמש…" autofocus>
+      <div class="menu">
+        <button class="btn primary" id="add">＋ חשבון</button>
+        <button class="btn" id="addlic">＋ רישיון</button>
+        <button class="btn" id="more">⋯ עוד</button>
+        <button class="btn danger" id="lock">🔒 נעל</button>
+      </div></div>
+    <div class="chips" id="kinds"></div>
+    <div class="chips" id="emails"></div>
+  </header><main id="list"></main>`;
+  $('#q').value = q;
+  $('#q').oninput = () => { q = $('#q').value; render(); };
+  $('#add').onclick = () => edit({ kind: 'account' });
+  $('#addlic').onclick = () => edit({ kind: 'license', category: 'רישיונות' });
+  $('#lock').onclick = async () => { await api('/api/lock'); entries = []; status = await api('/api/status'); showUnlock(); };
+  $('#more').onclick = moreMenu;
+  render();
+}
+
+function emailsOf() {
+  const m = new Map();
+  for (const e of entries) if (e.email) m.set(e.email.toLowerCase(), (m.get(e.email.toLowerCase()) || 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+function matches(e) {
+  if (emailFilter && (e.email || '').toLowerCase() !== emailFilter) return false;
+  if (kindFilter && e.kind !== kindFilter) return false;
+  if (!q.trim()) return true;
+  const hay = [e.title, e.email, e.username, e.url, e.category, e.phone, e.notes].join(' ').toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+}
+function render() {
+  const kinds = $('#kinds');
+  const K = [['', `הכול (${entries.length})`], ['account', `👤 חשבונות (${entries.filter((e) => e.kind !== 'license').length})`], ['license', `🔑 רישיונות (${entries.filter((e) => e.kind === 'license').length})`]];
+  kinds.innerHTML = K.map(([k, l]) => `<span class="chip ${kindFilter === k ? 'on' : ''}" data-k="${k}" style="direction:rtl">${l}</span>`).join('');
+  kinds.querySelectorAll('.chip').forEach((c) => { c.onclick = () => { kindFilter = c.dataset.k; render(); }; });
+  const em = emailsOf();
+  const eb = $('#emails');
+  eb.innerHTML = em.length ? `<span class="muted" style="align-self:center">לפי אימייל:</span>` + [['', 'כל האימיילים'], ...em.map(([m, n]) => [m, `${m} (${n})`])]
+    .map(([m, l]) => `<span class="chip ${emailFilter === m ? 'on' : ''}" data-m="${esc(m)}">${esc(l)}</span>`).join('') : '';
+  eb.querySelectorAll('.chip').forEach((c) => { c.onclick = () => { emailFilter = c.dataset.m; render(); }; });
+
+  const list = $('#list');
+  const shown = entries.filter(matches);
+  if (!entries.length) {
+    list.innerHTML = `<div class="empty"><div style="font-size:40px">🗂️</div><h3>המחסן ריק</h3><p>לחץ <b>＋ חשבון</b> או <b>＋ רישיון</b> כדי להוסיף, או <b>⋯ עוד ← ייבוא מהדפדפן</b> כדי להכניס בבת אחת את כל הסיסמאות ששמורות ב-Chrome / Edge.</p></div>`;
+    return;
+  }
+  if (!shown.length) { list.innerHTML = `<div class="empty">לא נמצא "${esc(q)}"</div>`; return; }
+  list.innerHTML = '';
+  for (const e of shown) list.appendChild(card(e));
+}
+
+function field(label, value, { secret = false, wrap = false, link = false } = {}) {
+  if (!value) return '';
+  const v = secret ? '••••••••••' : esc(value);
+  return `<div class="f"><span class="k">${label}</span><span class="v ${wrap ? 'wrap' : ''}" data-secret="${secret ? 1 : 0}" data-val="${esc(value)}">${link ? `<a href="#" class="open">${v}</a>` : v}</span>
+    <span>${secret ? '<button class="ic eye" title="הצג">👁</button>' : ''}<button class="ic cp" title="העתק">📋</button></span></div>`;
+}
+function card(e) {
+  const d = document.createElement('div');
+  d.className = 'card';
+  const lic = e.kind === 'license';
+  d.innerHTML = `<div class="head"><span class="t">${e.fav ? '⭐ ' : ''}${esc(e.title || '(בלי שם)')}</span><span class="badge">${lic ? '🔑 רישיון' : esc(e.category || 'כללי')}</span></div>
+    ${field('אימייל', e.email)}${e.username && e.username !== e.email ? field('שם משתמש', e.username) : ''}${field(lic ? 'קוד רישיון' : 'סיסמה', lic ? e.license : e.password, { secret: true })}
+    ${lic && e.password ? field('סיסמה', e.password, { secret: true }) : ''}${field('טלפון', e.phone)}${field('אתר', e.url, { link: true })}${field('הערות', e.notes, { wrap: true })}
+    <div class="acts"><button class="btn small" data-a="edit">✏️ עריכה</button><button class="btn small danger" data-a="del">🗑</button></div>`;
+  d.querySelectorAll('.f').forEach((f) => {
+    const v = f.querySelector('.v');
+    const val = v.dataset.val;
+    const cp = f.querySelector('.cp');
+    cp.onclick = () => copy(val, f.querySelector('.k').textContent);
+    const eye = f.querySelector('.eye');
+    if (eye) eye.onclick = () => { const hidden = v.textContent.startsWith('•'); v.textContent = hidden ? val : '••••••••••'; eye.textContent = hidden ? '🙈' : '👁'; };
+    const op = f.querySelector('.open');
+    if (op) op.onclick = (ev) => { ev.preventDefault(); copy(val, 'הכתובת'); };
+  });
+  d.querySelector('[data-a=edit]').onclick = () => edit(e);
+  d.querySelector('[data-a=del]').onclick = async () => {
+    if (!(await ask(`למחוק את "${e.title}"?`))) return;
+    await api('/api/delete?id=' + encodeURIComponent(e.id)); entries = entries.filter((x) => x.id !== e.id); render(); toast('נמחק');
+  };
+  return d;
+}
+async function copy(v, what) {
+  King.copy(v);
+  toast(`✓ ${what} הועתק – יימחק מהלוח בעוד 30 שניות`);
+  clearTimeout(copy.t);
+  copy.t = setTimeout(() => King.copy(''), 30000);
+}
+
+// ---------- הוספה / עריכה ----------
+const CATS = ['מייל', 'בנק וכסף', 'רשתות', 'הורדות', 'מנויים', 'משחקים', 'עבודה', 'רישיונות', 'כללי'];
+function genPass(n = 18) {
+  const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?';
+  const r = new Uint32Array(n); crypto.getRandomValues(r);
+  return [...r].map((x) => a[x % a.length]).join('');
+}
+function strength(p) {
+  let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++;
+  return s;
+}
+function edit(e0) {
+  const e = { kind: 'account', category: 'כללי', ...e0 };
+  const dlg = $('#dlg');
+  const lic = () => e.kind === 'license';
+  const draw = () => {
+    dlg.innerHTML = `<h3 style="margin-top:0">${e.id ? 'עריכה' : 'הוספה'}</h3>
+      <div class="seg"><button class="btn ${!lic() ? 'on' : ''}" data-k="account">👤 חשבון</button><button class="btn ${lic() ? 'on' : ''}" data-k="license">🔑 רישיון</button></div>
+      <div class="grid2">
+        <label>${lic() ? 'תוכנה' : 'שם / אתר'}</label><input id="title" placeholder="${lic() ? 'למשל WinRAR' : 'למשל MEGA'}">
+        <label>קטגוריה</label><select id="category">${CATS.map((c) => `<option>${c}</option>`).join('')}</select>
+        <label>אימייל</label><input id="email" dir="ltr" placeholder="name@gmail.com" list="emails-dl">
+        <label>שם משתמש</label><input id="username" dir="ltr" placeholder="אם ריק – משתמשים באימייל">
+        ${lic() ? '<label>קוד רישיון</label><input id="license" dir="ltr">' : ''}
+        <label>סיסמה</label><div><div class="row"><input id="password" dir="ltr" type="password"><button class="ic" id="show" title="הצג">👁</button><button class="ic" id="gen" title="צור סיסמה חזקה">🎲</button></div><div class="strength"><i id="sb"></i></div></div>
+        <label>טלפון</label><input id="phone" dir="ltr">
+        <label>אתר</label><input id="url" dir="ltr" placeholder="https://">
+        <label>הערות</label><textarea id="notes" placeholder="קודי גיבוי, שאלות אבטחה, תאריך תפוגה…"></textarea>
+        <label></label><label><input id="fav" type="checkbox" style="width:auto"> ⭐ מועדף (מופיע ראשון)</label>
+      </div>
+      <datalist id="emails-dl">${emailsOf().map(([m]) => `<option value="${esc(m)}">`).join('')}</datalist>
+      <div class="acts"><button class="btn" id="cancel">ביטול</button><button class="btn primary" id="ok">💾 שמור</button></div>`;
+    for (const k of ['title', 'email', 'username', 'license', 'password', 'phone', 'url', 'notes']) { const el = $('#' + k, dlg); if (el) el.value = e[k] || ''; }
+    $('#category', dlg).value = e.category || 'כללי';
+    $('#fav', dlg).checked = !!e.fav;
+    const sb = () => { const s = strength($('#password', dlg).value); $('#sb', dlg).style.width = `${s * 20}%`; $('#sb', dlg).style.background = ['#eee', '#e53935', '#fb8c00', '#fdd835', '#7cb342', '#2e7d32'][s]; };
+    sb();
+    $('#password', dlg).oninput = sb;
+    $('#show', dlg).onclick = () => { const p = $('#password', dlg); p.type = p.type === 'password' ? 'text' : 'password'; };
+    $('#gen', dlg).onclick = () => { const p = $('#password', dlg); p.value = genPass(); p.type = 'text'; sb(); };
+    dlg.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => { collect(); e.kind = b.dataset.k; if (lic() && e.category === 'כללי') e.category = 'רישיונות'; draw(); }; });
+    $('#cancel', dlg).onclick = () => dlg.close();
+    $('#ok', dlg).onclick = async () => {
+      collect();
+      if (!e.title.trim()) { $('#title', dlg).focus(); return; }
+      const r = await api('/api/save', e);
+      e.id = r.id;
+      entries = (await api('/api/entries')) || [];
+      dlg.close(); render(); toast('✓ נשמר במחסן');
+    };
+  };
+  const collect = () => { for (const k of ['title', 'email', 'username', 'license', 'password', 'phone', 'url', 'notes']) { const el = $('#' + k, dlg); if (el) e[k] = el.value.trim(); } e.category = $('#category', dlg).value; e.fav = $('#fav', dlg).checked; };
+  draw();
+  dlg.showModal();
+  $('#title', dlg).focus();
+}
+
+function ask(text) {
+  return new Promise((res) => {
+    const dlg = $('#dlg');
+    dlg.innerHTML = `<p style="font-size:17px">${esc(text)}</p><div class="acts"><button class="btn" id="n">ביטול</button><button class="btn danger" id="y">כן</button></div>`;
+    $('#n', dlg).onclick = () => { dlg.close(); res(false); };
+    $('#y', dlg).onclick = () => { dlg.close(); res(true); };
+    dlg.showModal();
+  });
+}
+
+// ---------- עוד: ייבוא, גיבוי, החלפת סיסמה ----------
+function moreMenu() {
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<h3 style="margin-top:0">⋯ עוד</h3>
+    <p><button class="btn" id="imp">📥 ייבוא הסיסמאות מ-Chrome / Edge (קובץ CSV)</button></p>
+    <p class="muted">קובץ CSV של סיסמאות (ייצוא מ-Chrome / Edge). אחרי הייבוא – <b>מחק את קובץ ה-CSV</b> (הוא לא מוצפן).</p>
+    <p><button class="btn" id="bak">💾 גיבוי המחסן (קובץ מוצפן) – למשל ל-MEGA או לדיסק און קי</button></p>
+    <p class="muted">הקובץ: <span dir="ltr">${esc(status.name || '')}</span>. הגיבוי הוא קובץ KingBackup רגיל – אפשר לפתוח אותו במחשב ב"מחסן King" ובתוסף של Edge.</p>
+    <p><button class="btn" id="sw">📁 קובץ אחר / מחסן חדש</button></p>
+    <p><button class="btn" id="chg">🔁 החלפת הסיסמה הראשית</button></p>
+    <div class="acts"><button class="btn" id="close">סגור</button></div>`;
+  $('#close', dlg).onclick = () => dlg.close();
+  $('#imp', dlg).onclick = async () => {
+    dlg.close();
+    const f = await bridgeCall('pickFile', 'csv'); if (!f) return;
+    try { const r = await api('/api/import', King.readText(f.uri), true); entries = await api('/api/entries'); render(); toast(`✓ נוספו ${r.added} (מתוך ${r.total}). מחק את קובץ ה-CSV מהטלפון!`); } catch (e) { toast(ERR[e.message] || 'הייבוא נכשל'); }
+  };
+  $('#bak', dlg).onclick = async () => { dlg.close(); try { const r = await api('/api/backup'); if (r.path) toast('✓ גיבוי נשמר'); } catch (e) { toast('הגיבוי נכשל'); } };
+  $('#sw', dlg).onclick = async () => { dlg.close(); await api('/api/lock'); entries = []; status = await api('/api/status'); showChoose(); };
+  $('#chg', dlg).onclick = () => {
+    dlg.innerHTML = `<h3 style="margin-top:0">החלפת הסיסמה הראשית</h3><div class="grid2"><label>נוכחית</label><input id="o" type="password"><label>חדשה</label><input id="n1" type="password"><label>שוב</label><input id="n2" type="password"></div><div class="err" id="err"></div><div class="acts"><button class="btn" id="c">ביטול</button><button class="btn primary" id="s">החלף</button></div>`;
+    $('#c', dlg).onclick = () => dlg.close();
+    $('#s', dlg).onclick = async () => {
+      if ($('#n1', dlg).value !== $('#n2', dlg).value) { $('#err', dlg).textContent = 'הסיסמאות החדשות לא זהות'; return; }
+      try { await api('/api/changepass', { Old: $('#o', dlg).value, New: $('#n1', dlg).value }); dlg.close(); toast('✓ הסיסמה הראשית הוחלפה'); } catch (e) { $('#err', dlg).textContent = ERR[e.message] || e.message; }
+    };
+  };
+  dlg.showModal();
+}
+// חיבור חי + נעילה אוטומטית
+setInterval(async () => { try { const r = await api('/api/ping'); if (!r.unlocked && $('.search')) { entries = []; showUnlock(); toast('🔒 המחסן ננעל אחרי 10 דקות בלי שימוש'); } } catch { /* ignore */ } }, 15000);
+document.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key.toLowerCase() === 'f' && $('#q')) { e.preventDefault(); $('#q').focus(); $('#q').select(); } });
+start();
+</script>
+</body>
+</html>

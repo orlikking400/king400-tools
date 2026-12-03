@@ -1,0 +1,4 @@
+body { width: 320px; padding: 12px; font: 14px system-ui; color-scheme: light dark; }
+label, input, select, button { display: block; box-sizing: border-box; width: 100%; margin-block: 6px 10px; }
+button { padding: 8px; cursor: pointer; }
+#site { overflow-wrap: anywhere; }

@@ -1,0 +1,12 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><title>King Password Manager</title><link rel="stylesheet" href="popup.css">
+<form id="unlock">
+<label>גיבוי כספת מוצפן <input type="file" accept=".kpv" required></label>
+<label>סיסמה ראשית <input type="password" autocomplete="off" required></label>
+<button>הצג חשבונות לאתר</button>
+</form>
+<form id="fill" hidden>
+<label id="site" dir="ltr"></label>
+<label>חשבון <select dir="ltr" required></select></label>
+<button>מלא פרטי כניסה</button>
+</form>
+<p role="status"></p><script type="module" src="popup.js"></script></html>

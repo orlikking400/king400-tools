@@ -68,6 +68,42 @@
 | [חסימת פרסומות בדפדפן](%D7%97%D7%A1%D7%99%D7%9E%D7%AA%20%D7%A4%D7%A8%D7%A1%D7%95%D7%9E%D7%95%D7%AA%20%D7%91%D7%93%D7%A4%D7%93%D7%A4%D7%9F/) | חוסם פרסומות-התראות מאתרים (כמו y2mate) ב-Edge וב-Chrome |
 | [התקנת התוכנות שלי](%D7%94%D7%AA%D7%A7%D7%A0%D7%AA%20%D7%94%D7%AA%D7%95%D7%9B%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%D7%99/) | מתקין במכה אחת את כל התוכנות הקבועות שלי דרך winget. |
 
+## אנדרואיד ודפדפן (קוד מקור)
+
+| כלי | מה הוא עושה |
+|---|---|
+| [מחסן King - אנדרואיד](%D7%9E%D7%97%D7%A1%D7%9F%20King%20-%20%D7%90%D7%A0%D7%93%D7%A8%D7%95%D7%90%D7%99%D7%93/) | מנהל סיסמאות ורישיונות לטלפון, מוצפן ונשמר רק במכשיר |
+| [מטשטש - אנדרואיד](%D7%9E%D7%98%D7%A9%D7%98%D7%A9%20-%20%D7%90%D7%A0%D7%93%D7%A8%D7%95%D7%90%D7%99%D7%93/) | טשטוש פנים ופרטים אישיים בתמונה לפני שליחה |
+| [King ל-Edge - תוסף](King%20%D7%9C-Edge%20-%20%D7%AA%D7%95%D7%A1%D7%A3/) | מילוי סיסמאות ב-Edge מתוך הגיבוי של מחסן King |
+
+## ⬇️ תוכנות מוכנות להורדה
+
+התוכנות האלה נכתבו ב-Go ומגיעות כקובץ אחד מוכן. לא צריך Python ולא צריך התקנה: מורידים ומפעילים.
+
+> Windows עלול להציג אזהרת SmartScreen כי הקבצים לא חתומים דיגיטלית. לוחצים **More info** ← **Run anyway**.
+
+| תוכנה | מה היא עושה | הורדה |
+|---|---|---|
+| חילוץ כתוביות (HebSubExtractor) | מחלץ כתוביות מתוך קובצי וידאו | [HebSubExtractor-v4.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/HebSubExtractor-v4.exe) (99MB) |
+| עורך דיסקים | עריכת תגיות, מספרי דיסקים ועטיפות לאלבומים | [Disc-Editor-v8.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/Disc-Editor-v8.exe) (16MB) |
+| עורך עטיפות | חיתוך, יישור ותיקון של עטיפות סרוקות או מצולמות, עם זיהוי טקסט בעברית | [Cover-Editor.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/Cover-Editor.exe) (13MB) |
+| ממיר אלבומים ל-MP3 | המרת אלבום שלם ל-MP3 ב-320kbps | [AlbumConverter-MP3-320-v4.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/AlbumConverter-MP3-320-v4.exe) (57MB) |
+| שומר אלבומים מ-iTunes | שמירת אלבומים מ-iTunes כ-MP3 ב-320kbps | [iTunes-Album-Saver-320.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/iTunes-Album-Saver-320.exe) (57MB) |
+| מעקב הורדות iTunes | עוקב אחרי הורדות iTunes ומטפל בהן כשהן מסתיימות | [iTunes-Download-Monitor-v5.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/iTunes-Download-Monitor-v5.exe) (2MB) |
+| HebPoster | העלאת קבצים ליוזנט (NNTP + yEnc) | [HebPoster-v5.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/HebPoster-v5.exe) (7MB) |
+| NZB Doctor | בודק ומתקן הורדות NZB: מאתר חלקים חסרים ומשחזר עם PAR2 | [NZBDoctor.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/NZBDoctor.exe) (7MB) |
+| אורות חיים | שליטה בתאורת RGB של המחשב: אפקטים כמו קשת חיה וניצוצות, הדלקה עם עליית המחשב | [RGB-Lights-v3.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/RGB-Lights-v3.exe) (6MB) |
+| מחסן King (מחשב) | מנהל סיסמאות ורישיונות למחשב, עם גיבוי מוצפן | [King-Vault-v2.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/King-Vault-v2.exe) (6MB) |
+| תפריט קליק ימני מלא | מחזיר את התפריט המלא של Windows 10 בקליק ימני ב-Windows 11, ומוסיף קיצורים | [Right-Click-Menu-v4.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/Right-Click-Menu-v4.exe) (2MB) |
+| ניקוי והפעלה מחדש של Edge | סוגר את Edge לגמרי, מנקה ומפעיל מחדש | [Edge-Clean-Restart.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/Edge-Clean-Restart.exe) (2MB) |
+| סגירת כל הטאבים | סוגר את כל הטאבים ב-Chrome וב-Edge בלחיצה אחת | [Close-All-Tabs-Chrome-Edge.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/Close-All-Tabs-Chrome-Edge.exe) (2MB) |
+| סגירת כל התיקיות | סוגר את כל חלונות סייר הקבצים הפתוחים | [Close-All-Folders.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/Close-All-Folders.exe) (1.5MB) |
+| סידור תוכנות | מסדר קובצי התקנה לתיקיות לפי סוג | [Organize-Programs.exe](https://github.com/orlikking400/king400-tools/releases/download/v1/Organize-Programs.exe) (2MB) |
+| מחסן King (אנדרואיד) | מנהל הסיסמאות לטלפון | [King-Vault-Android.apk](https://github.com/orlikking400/king400-tools/releases/download/v1/King-Vault-Android.apk) (28KB) |
+| מטשטש (אנדרואיד) | טשטוש פרטים בתמונות | [Blur-Android.apk](https://github.com/orlikking400/king400-tools/releases/download/v1/Blur-Android.apk) (19KB) |
+
+כל ההורדות במקום אחד: [דף ה-Releases](https://github.com/orlikking400/king400-tools/releases/latest)
+
 ## עוד בתיקייה
 
 - **`מרכז הכלים - מתעדכן.pyw`**: תפריט שמציג כפתור לכל כלי. לחיצה שמאלית מפעילה, לחיצה ימנית פותחת את התיקייה.
