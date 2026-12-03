@@ -9,7 +9,7 @@
 
 ## הפעלה
 
-- להתקנה בטלפון: [מטשטש.apk](https://github.com/orlikking400/king400-tools/releases/download/v1/Blur-Android.apk)
+- להתקנה בטלפון: מורידים מ[דף ה-Releases](https://github.com/orlikking400/king400-tools/releases/latest) את מטשטש.apk
 - או לפתוח את `index.html` בדפדפן.
 
 ## דרישות

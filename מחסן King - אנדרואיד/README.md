@@ -9,7 +9,7 @@
 
 ## הפעלה
 
-- להתקנה בטלפון: [מחסן-King.apk](https://github.com/orlikking400/king400-tools/releases/download/v1/King-Vault-Android.apk)
+- להתקנה בטלפון: מורידים מ[דף ה-Releases](https://github.com/orlikking400/king400-tools/releases/latest) את מחסן-King.apk
 - הקוד כאן הוא אפליקציית רשת (HTML/JS), ואפשר גם לפתוח את `index.html` בדפדפן.
 
 ## דרישות
