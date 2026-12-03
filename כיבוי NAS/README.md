@@ -1,5 +1,7 @@
 # כיבוי NAS
 
+> ⬇️ **[הורדה (shutdown-nas.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/shutdown-nas.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **כיבוי ה-NAS מהמחשב**
 
 ```text

@@ -1,5 +1,7 @@
 # כתוביות לתוך MKV
 
+> ⬇️ **[הורדה (mkv-tracks.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/mkv-tracks.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **מכניס כתוביות לתוך MKV + מנקה רצועות מיותרות**
 
 ```text

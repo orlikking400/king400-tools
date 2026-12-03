@@ -1,5 +1,7 @@
 # שינוי שם ל-king400
 
+> ⬇️ **[הורדה (rename-king.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/rename-king.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **מחליף את שם קבוצת ההפצה ב--king400**
 
 ```text

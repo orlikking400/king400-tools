@@ -1,5 +1,7 @@
 # מנקה כתוביות ישנות
 
+> ⬇️ **[הורדה (clean-old-subs.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/clean-old-subs.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **מנקה כתוביות ישנות - משאיר רק את העדכנית ביותר**
 
 ```text

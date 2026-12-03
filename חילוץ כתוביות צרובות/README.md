@@ -1,5 +1,7 @@
 # חילוץ כתוביות צרובות
 
+> ⬇️ **[הורדה (burnsub.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/burnsub.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **burnsub.py - חילוץ כתוביות צרובות מסרט לקובץ SRT נקי.**
 
 ```text

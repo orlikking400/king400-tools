@@ -1,5 +1,7 @@
 # רופא qBittorrent
 
+> ⬇️ **[הורדה (qbt-doctor.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/qbt-doctor.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **רופא qBittorrent - מתקן "שגיאת ק/פ" (I/O error) אוטומטית**
 
 ```text

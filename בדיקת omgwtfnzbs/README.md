@@ -1,5 +1,7 @@
 # בדיקת omgwtfnzbs
 
+> ⬇️ **[הורדה (check-omg.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/check-omg.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **בודק אם תוכן קיים ב-omgwtfnzbs וניתן עדיין להורדה**
 
 ```text

@@ -1,5 +1,7 @@
 # הדלקת NAS
 
+> ⬇️ **[הורדה (wake-nas.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/wake-nas.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **הדלקת ה-NAS מהמחשב (Wake-on-LAN)**
 
 ```text

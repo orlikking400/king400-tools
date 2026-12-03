@@ -1,5 +1,7 @@
 # חסימת פרסומות בדפדפן
 
+> ⬇️ **[הורדה (block-ad-notifications.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/block-ad-notifications.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **חוסם פרסומות-התראות מאתרים (כמו y2mate) ב-Edge וב-Chrome**
 
 ```text

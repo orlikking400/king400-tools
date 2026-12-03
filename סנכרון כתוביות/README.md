@@ -1,5 +1,7 @@
 # סנכרון כתוביות
 
+> ⬇️ **[הורדה (sync-subs.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/sync-subs.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **מסנכרן כתוביות לפי הקול של הסרט - אוטומטית**
 
 ```text

@@ -1,5 +1,7 @@
 # כתוביות מכתובית
 
+> ⬇️ **[הורדה (ktuvit-subs.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/ktuvit-subs.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **כתוביות מכתובית - לסרטים ולסדרות שיש לך במחשב**
 
 ```text

@@ -1,5 +1,7 @@
 # מוצא כפילויות
 
+> ⬇️ **[הורדה (find-dupes.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/find-dupes.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **מוצא כפילויות - סרטים, סדרות ותיקיות - ושואל מה למחוק**
 
 ```text

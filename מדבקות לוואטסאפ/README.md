@@ -1,5 +1,7 @@
 # מדבקות לוואטסאפ
 
+> ⬇️ **[הורדה (make-stickers.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/make-stickers.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **ממיר תמונות למדבקות וואטסאפ: 512x512 WebP, מתחת ל-100KB.**
 
 ```text

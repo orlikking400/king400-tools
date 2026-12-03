@@ -1,5 +1,7 @@
 # מחשבון חיסכון
 
+> ⬇️ **[הורדה (savings.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/savings.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **מחשבון חיסכון ב-NAS**
 
 ```text

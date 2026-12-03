@@ -1,5 +1,7 @@
 # חותך שירים לוואטסאפ
 
+> ⬇️ **[הורדה (wa-cutter.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/wa-cutter.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **חותך שירים לוואטסאפ**
 
 ```text

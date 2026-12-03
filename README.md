@@ -8,73 +8,73 @@
 ## ⬇️ התחלה מהירה
 
 1. מתקינים [Python](https://www.python.org/downloads/) (מסמנים **Add python.exe to PATH**).
-2. **Code → Download ZIP** וחולצים לתיקייה.
+2. מורידים כלי בודד מטבלה למטה (⬇️ ZIP), או את כולם יחד: **Code → Download ZIP**.
 3. מתקינים את כל החבילות בפעם אחת: `pip install -r requirements.txt`
 4. לכלי וידאו ושמע צריך גם [ffmpeg](https://www.gyan.dev/ffmpeg/builds/) ב-PATH (או `winget install ffmpeg`).
 5. אפשר לפתוח את **`מרכז הכלים - מתעדכן.pyw`**: תפריט עם כפתור לכל כלי, שמתעדכן לבד כשמוסיפים כלי חדש.
 
 ## כתוביות
 
-| כלי | מה הוא עושה |
-|---|---|
-| [סנכרון כתוביות](%D7%A1%D7%A0%D7%9B%D7%A8%D7%95%D7%9F%20%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA/) | מסנכרן כתוביות לפי הקול של הסרט - אוטומטית |
-| [כתוביות מכתובית](%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA%20%D7%9E%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%AA/) | כתוביות מכתובית - לסרטים ולסדרות שיש לך במחשב |
-| [מה חסר לי](%D7%9E%D7%94%20%D7%97%D7%A1%D7%A8%20%D7%9C%D7%99/) | מה חסר לי - סרטים ופרקים בלי כתוביות בעברית |
-| [חילוץ כתוביות צרובות](%D7%97%D7%99%D7%9C%D7%95%D7%A5%20%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA%20%D7%A6%D7%A8%D7%95%D7%91%D7%95%D7%AA/) | חילוץ כתוביות צרובות מסרט לקובץ SRT נקי (OCR בעברית) |
-| [כתוביות לתוך MKV](%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA%20%D7%9C%D7%AA%D7%95%D7%9A%20MKV/) | מכניס כתוביות לתוך MKV + מנקה רצועות מיותרות |
-| [הוספת קרדיט לכתוביות](%D7%94%D7%95%D7%A1%D7%A4%D7%AA%20%D7%A7%D7%A8%D7%93%D7%99%D7%98%20%D7%9C%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA/) | מוסיף קרדיט לקובץ כתוביות (SRT) |
-| [מנקה כתוביות ישנות](%D7%9E%D7%A0%D7%A7%D7%94%20%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA%20%D7%99%D7%A9%D7%A0%D7%95%D7%AA/) | מנקה כתוביות ישנות - משאיר רק את העדכנית ביותר |
-| [נקה כתובות לפני עריכה](%D7%A0%D7%A7%D7%94%20%D7%9B%D7%AA%D7%95%D7%91%D7%95%D7%AA%20%D7%9C%D7%A4%D7%A0%D7%99%20%D7%A2%D7%A8%D7%99%D7%9B%D7%94/) | מנקה כתוביות לפני עריכה. |
+| כלי | מה הוא עושה | הורדה |
+|---|---|---|
+| [סנכרון כתוביות](%D7%A1%D7%A0%D7%9B%D7%A8%D7%95%D7%9F%20%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA/) | מסנכרן כתוביות לפי הקול של הסרט - אוטומטית | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/sync-subs.zip) |
+| [כתוביות מכתובית](%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA%20%D7%9E%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%AA/) | כתוביות מכתובית - לסרטים ולסדרות שיש לך במחשב | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/ktuvit-subs.zip) |
+| [מה חסר לי](%D7%9E%D7%94%20%D7%97%D7%A1%D7%A8%20%D7%9C%D7%99/) | מה חסר לי - סרטים ופרקים בלי כתוביות בעברית | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/missing-subs.zip) |
+| [חילוץ כתוביות צרובות](%D7%97%D7%99%D7%9C%D7%95%D7%A5%20%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA%20%D7%A6%D7%A8%D7%95%D7%91%D7%95%D7%AA/) | חילוץ כתוביות צרובות מסרט לקובץ SRT נקי (OCR בעברית) | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/burnsub.zip) |
+| [כתוביות לתוך MKV](%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA%20%D7%9C%D7%AA%D7%95%D7%9A%20MKV/) | מכניס כתוביות לתוך MKV + מנקה רצועות מיותרות | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/mkv-tracks.zip) |
+| [הוספת קרדיט לכתוביות](%D7%94%D7%95%D7%A1%D7%A4%D7%AA%20%D7%A7%D7%A8%D7%93%D7%99%D7%98%20%D7%9C%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA/) | מוסיף קרדיט לקובץ כתוביות (SRT) | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/add-credit.zip) |
+| [מנקה כתוביות ישנות](%D7%9E%D7%A0%D7%A7%D7%94%20%D7%9B%D7%AA%D7%95%D7%91%D7%99%D7%95%D7%AA%20%D7%99%D7%A9%D7%A0%D7%95%D7%AA/) | מנקה כתוביות ישנות - משאיר רק את העדכנית ביותר | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/clean-old-subs.zip) |
+| [נקה כתובות לפני עריכה](%D7%A0%D7%A7%D7%94%20%D7%9B%D7%AA%D7%95%D7%91%D7%95%D7%AA%20%D7%9C%D7%A4%D7%A0%D7%99%20%D7%A2%D7%A8%D7%99%D7%9B%D7%94/) | מנקה כתוביות לפני עריכה. | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/clean-subs-before-edit.zip) |
 
 ## וידאו וספריית סרטים
 
-| כלי | מה הוא עושה |
-|---|---|
-| [מקודד בגרירה](%D7%9E%D7%A7%D7%95%D7%93%D7%93%20%D7%91%D7%92%D7%A8%D7%99%D7%A8%D7%94/) | מקודד בגרירה |
-| [מחשבון חיסכון](%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F%20%D7%97%D7%99%D7%A1%D7%9B%D7%95%D7%9F/) | מחשבון חיסכון ב-NAS |
-| [מוצא כפילויות](%D7%9E%D7%95%D7%A6%D7%90%20%D7%9B%D7%A4%D7%99%D7%9C%D7%95%D7%99%D7%95%D7%AA/) | מוצא כפילויות - סרטים, סדרות ותיקיות - ושואל מה למחוק |
-| [סידור סדרות לאמבי](%D7%A1%D7%99%D7%93%D7%95%D7%A8%20%D7%A1%D7%93%D7%A8%D7%95%D7%AA%20%D7%9C%D7%90%D7%9E%D7%91%D7%99/) | מסדר סדרות לאמבי (Emby / Jellyfin / Plex) |
-| [שינוי שם ל-king400](%D7%A9%D7%99%D7%A0%D7%95%D7%99%20%D7%A9%D7%9D%20%D7%9C-king400/) | מחליף את שם קבוצת ההפצה ב--king400 |
+| כלי | מה הוא עושה | הורדה |
+|---|---|---|
+| [מקודד בגרירה](%D7%9E%D7%A7%D7%95%D7%93%D7%93%20%D7%91%D7%92%D7%A8%D7%99%D7%A8%D7%94/) | מקודד בגרירה | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/encode.zip) |
+| [מחשבון חיסכון](%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F%20%D7%97%D7%99%D7%A1%D7%9B%D7%95%D7%9F/) | מחשבון חיסכון ב-NAS | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/savings.zip) |
+| [מוצא כפילויות](%D7%9E%D7%95%D7%A6%D7%90%20%D7%9B%D7%A4%D7%99%D7%9C%D7%95%D7%99%D7%95%D7%AA/) | מוצא כפילויות - סרטים, סדרות ותיקיות - ושואל מה למחוק | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/find-dupes.zip) |
+| [סידור סדרות לאמבי](%D7%A1%D7%99%D7%93%D7%95%D7%A8%20%D7%A1%D7%93%D7%A8%D7%95%D7%AA%20%D7%9C%D7%90%D7%9E%D7%91%D7%99/) | מסדר סדרות לאמבי (Emby / Jellyfin / Plex) | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/emby-organize.zip) |
+| [שינוי שם ל-king400](%D7%A9%D7%99%D7%A0%D7%95%D7%99%20%D7%A9%D7%9D%20%D7%9C-king400/) | מחליף את שם קבוצת ההפצה ב--king400 | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/rename-king.zip) |
 
 ## מוזיקה ושמע
 
-| כלי | מה הוא עושה |
-|---|---|
-| [חותך שירים לוואטסאפ](%D7%97%D7%95%D7%AA%D7%9A%20%D7%A9%D7%99%D7%A8%D7%99%D7%9D%20%D7%9C%D7%95%D7%95%D7%90%D7%98%D7%A1%D7%90%D7%A4/) | חותך שירים לוואטסאפ |
-| [המרה ל-MP3](%D7%94%D7%9E%D7%A8%D7%94%20%D7%9C-MP3/) | ממיר הקלטות / קבצי שמע ל-MP3 איכותי (320). |
-| [בודק איכות שירים](%D7%91%D7%95%D7%93%D7%A7%20%D7%90%D7%99%D7%9B%D7%95%D7%AA%20%D7%A9%D7%99%D7%A8%D7%99%D7%9D/) | בודק איכות שירים - מציג bitrate ופורמט לכל קובץ שמע בתיקייה שגוררים. |
-| [מוצא עטיפות](%D7%9E%D7%95%D7%A6%D7%90%20%D7%A2%D7%98%D7%99%D7%A4%D7%95%D7%AA/) | מוצא עטיפות אלבום (קדמית + אחורית) עם התאמה חכמה. |
+| כלי | מה הוא עושה | הורדה |
+|---|---|---|
+| [חותך שירים לוואטסאפ](%D7%97%D7%95%D7%AA%D7%9A%20%D7%A9%D7%99%D7%A8%D7%99%D7%9D%20%D7%9C%D7%95%D7%95%D7%90%D7%98%D7%A1%D7%90%D7%A4/) | חותך שירים לוואטסאפ | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/wa-cutter.zip) |
+| [המרה ל-MP3](%D7%94%D7%9E%D7%A8%D7%94%20%D7%9C-MP3/) | ממיר הקלטות / קבצי שמע ל-MP3 איכותי (320). | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/convert-to-mp3.zip) |
+| [בודק איכות שירים](%D7%91%D7%95%D7%93%D7%A7%20%D7%90%D7%99%D7%9B%D7%95%D7%AA%20%D7%A9%D7%99%D7%A8%D7%99%D7%9D/) | בודק איכות שירים - מציג bitrate ופורמט לכל קובץ שמע בתיקייה שגוררים. | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/sound-quality.zip) |
+| [מוצא עטיפות](%D7%9E%D7%95%D7%A6%D7%90%20%D7%A2%D7%98%D7%99%D7%A4%D7%95%D7%AA/) | מוצא עטיפות אלבום (קדמית + אחורית) עם התאמה חכמה. | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/find-covers.zip) |
 
 ## וואטסאפ ותמונות
 
-| כלי | מה הוא עושה |
-|---|---|
-| [מדבקות לוואטסאפ](%D7%9E%D7%93%D7%91%D7%A7%D7%95%D7%AA%20%D7%9C%D7%95%D7%95%D7%90%D7%98%D7%A1%D7%90%D7%A4/) | ממיר תמונות למדבקות וואטסאפ: 512x512 WebP, מתחת ל-100KB. |
+| כלי | מה הוא עושה | הורדה |
+|---|---|---|
+| [מדבקות לוואטסאפ](%D7%9E%D7%93%D7%91%D7%A7%D7%95%D7%AA%20%D7%9C%D7%95%D7%95%D7%90%D7%98%D7%A1%D7%90%D7%A4/) | ממיר תמונות למדבקות וואטסאפ: 512x512 WebP, מתחת ל-100KB. | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/make-stickers.zip) |
 
 ## NAS, הורדות ורשת
 
-| כלי | מה הוא עושה |
-|---|---|
-| [הדלקת NAS](%D7%94%D7%93%D7%9C%D7%A7%D7%AA%20NAS/) | הדלקת ה-NAS מהמחשב (Wake-on-LAN) |
-| [כיבוי NAS](%D7%9B%D7%99%D7%91%D7%95%D7%99%20NAS/) | כיבוי ה-NAS מהמחשב |
-| [רופא qBittorrent](%D7%A8%D7%95%D7%A4%D7%90%20qBittorrent/) | רופא qBittorrent - מתקן "שגיאת ק/פ" (I/O error) אוטומטית |
-| [בדיקת omgwtfnzbs](%D7%91%D7%93%D7%99%D7%A7%D7%AA%20omgwtfnzbs/) | בודק אם תוכן קיים ב-omgwtfnzbs וניתן עדיין להורדה |
+| כלי | מה הוא עושה | הורדה |
+|---|---|---|
+| [הדלקת NAS](%D7%94%D7%93%D7%9C%D7%A7%D7%AA%20NAS/) | הדלקת ה-NAS מהמחשב (Wake-on-LAN) | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/wake-nas.zip) |
+| [כיבוי NAS](%D7%9B%D7%99%D7%91%D7%95%D7%99%20NAS/) | כיבוי ה-NAS מהמחשב | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/shutdown-nas.zip) |
+| [רופא qBittorrent](%D7%A8%D7%95%D7%A4%D7%90%20qBittorrent/) | רופא qBittorrent - מתקן "שגיאת ק/פ" (I/O error) אוטומטית | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/qbt-doctor.zip) |
+| [בדיקת omgwtfnzbs](%D7%91%D7%93%D7%99%D7%A7%D7%AA%20omgwtfnzbs/) | בודק אם תוכן קיים ב-omgwtfnzbs וניתן עדיין להורדה | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/check-omg.zip) |
 
 ## מחשב ודפדפן
 
-| כלי | מה הוא עושה |
-|---|---|
-| [הגדרות כי טובות ל-Edge](%D7%94%D7%92%D7%93%D7%A8%D7%95%D7%AA%20%D7%9B%D7%99%20%D7%98%D7%95%D7%91%D7%95%D7%AA%20%D7%9C-Edge/) | מגדיר את Edge בהגדרות הכי טובות |
-| [חסימת פרסומות בדפדפן](%D7%97%D7%A1%D7%99%D7%9E%D7%AA%20%D7%A4%D7%A8%D7%A1%D7%95%D7%9E%D7%95%D7%AA%20%D7%91%D7%93%D7%A4%D7%93%D7%A4%D7%9F/) | חוסם פרסומות-התראות מאתרים (כמו y2mate) ב-Edge וב-Chrome |
-| [התקנת התוכנות שלי](%D7%94%D7%AA%D7%A7%D7%A0%D7%AA%20%D7%94%D7%AA%D7%95%D7%9B%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%D7%99/) | מתקין במכה אחת את כל התוכנות הקבועות שלי דרך winget. |
+| כלי | מה הוא עושה | הורדה |
+|---|---|---|
+| [הגדרות כי טובות ל-Edge](%D7%94%D7%92%D7%93%D7%A8%D7%95%D7%AA%20%D7%9B%D7%99%20%D7%98%D7%95%D7%91%D7%95%D7%AA%20%D7%9C-Edge/) | מגדיר את Edge בהגדרות הכי טובות | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/edge-best-settings.zip) |
+| [חסימת פרסומות בדפדפן](%D7%97%D7%A1%D7%99%D7%9E%D7%AA%20%D7%A4%D7%A8%D7%A1%D7%95%D7%9E%D7%95%D7%AA%20%D7%91%D7%93%D7%A4%D7%93%D7%A4%D7%9F/) | חוסם פרסומות-התראות מאתרים (כמו y2mate) ב-Edge וב-Chrome | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/block-ad-notifications.zip) |
+| [התקנת התוכנות שלי](%D7%94%D7%AA%D7%A7%D7%A0%D7%AA%20%D7%94%D7%AA%D7%95%D7%9B%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%D7%99/) | מתקין במכה אחת את כל התוכנות הקבועות שלי דרך winget. | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/install-my-programs.zip) |
 
 ## אנדרואיד ודפדפן (קוד מקור)
 
-| כלי | מה הוא עושה |
-|---|---|
-| [מחסן King - אנדרואיד](%D7%9E%D7%97%D7%A1%D7%9F%20King%20-%20%D7%90%D7%A0%D7%93%D7%A8%D7%95%D7%90%D7%99%D7%93/) | מנהל סיסמאות ורישיונות לטלפון, מוצפן ונשמר רק במכשיר |
-| [מטשטש - אנדרואיד](%D7%9E%D7%98%D7%A9%D7%98%D7%A9%20-%20%D7%90%D7%A0%D7%93%D7%A8%D7%95%D7%90%D7%99%D7%93/) | טשטוש פנים ופרטים אישיים בתמונה לפני שליחה |
-| [King ל-Edge - תוסף](King%20%D7%9C-Edge%20-%20%D7%AA%D7%95%D7%A1%D7%A3/) | מילוי סיסמאות ב-Edge מתוך הגיבוי של מחסן King |
+| כלי | מה הוא עושה | הורדה |
+|---|---|---|
+| [מחסן King - אנדרואיד](%D7%9E%D7%97%D7%A1%D7%9F%20King%20-%20%D7%90%D7%A0%D7%93%D7%A8%D7%95%D7%90%D7%99%D7%93/) | מנהל סיסמאות ורישיונות לטלפון, מוצפן ונשמר רק במכשיר | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/king-vault-android.zip) |
+| [מטשטש - אנדרואיד](%D7%9E%D7%98%D7%A9%D7%98%D7%A9%20-%20%D7%90%D7%A0%D7%93%D7%A8%D7%95%D7%90%D7%99%D7%93/) | טשטוש פנים ופרטים אישיים בתמונה לפני שליחה | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/blur-android.zip) |
+| [King ל-Edge - תוסף](King%20%D7%9C-Edge%20-%20%D7%AA%D7%95%D7%A1%D7%A3/) | מילוי סיסמאות ב-Edge מתוך הגיבוי של מחסן King | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/king-edge-extension.zip) |
 
 ## ⬇️ תוכנות מוכנות להורדה
 

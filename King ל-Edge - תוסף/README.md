@@ -1,5 +1,7 @@
 # King ל-Edge - תוסף
 
+> ⬇️ **[הורדה (king-edge-extension.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/king-edge-extension.zip)**: מחלצים את ה-ZIP.
+
 **תוסף ל-Edge שממלא סיסמאות מקובץ הגיבוי של "מחסן King".**
 
 - פותחים את קובץ ה-King ומקלידים את הסיסמה הראשית

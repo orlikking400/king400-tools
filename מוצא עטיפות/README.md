@@ -1,5 +1,7 @@
 # מוצא עטיפות
 
+> ⬇️ **[הורדה (find-covers.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/find-covers.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **מוצא עטיפות אלבום (קדמית + אחורית) עם התאמה חכמה.**
 
 ```text

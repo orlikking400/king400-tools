@@ -1,5 +1,7 @@
 # סידור סדרות לאמבי
 
+> ⬇️ **[הורדה (emby-organize.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/emby-organize.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **מסדר סדרות לאמבי (Emby / Jellyfin / Plex)**
 
 ```text

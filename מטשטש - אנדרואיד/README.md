@@ -1,5 +1,7 @@
 # מטשטש - אנדרואיד
 
+> ⬇️ **[הורדה (blur-android.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/blur-android.zip)**: מחלצים את ה-ZIP.
+
 **מטשטש חלקים בתמונה לפני ששולחים אותה: פנים, לוחיות רישוי, פרטים אישיים.**
 
 - שלושה מצבים: טשטוש, פיקסלים או מלבן שחור

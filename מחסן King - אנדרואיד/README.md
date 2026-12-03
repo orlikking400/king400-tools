@@ -1,5 +1,7 @@
 # מחסן King - אנדרואיד
 
+> ⬇️ **[הורדה (king-vault-android.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/king-vault-android.zip)**: מחלצים את ה-ZIP.
+
 **מנהל סיסמאות ורישיונות לטלפון, מוצפן ונשמר רק במכשיר.**
 
 - חשבונות ורישיונות לתוכנות, עם קטגוריות, חיפוש ומועדפים

@@ -1,5 +1,7 @@
 # בודק איכות שירים
 
+> ⬇️ **[הורדה (sound-quality.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/sound-quality.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **בודק איכות שירים - מציג bitrate ופורמט לכל קובץ שמע בתיקייה שגוררים.**
 
 ## הפעלה

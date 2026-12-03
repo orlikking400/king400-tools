@@ -1,5 +1,7 @@
 # נקה כתובות לפני עריכה
 
+> ⬇️ **[הורדה (clean-subs-before-edit.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/clean-subs-before-edit.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **מנקה כתוביות לפני עריכה.**
 
 ```text

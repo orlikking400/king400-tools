@@ -1,5 +1,7 @@
 # מה חסר לי
 
+> ⬇️ **[הורדה (missing-subs.zip)](https://github.com/orlikking400/king400-tools/raw/main/downloads/missing-subs.zip)**: מחלצים את ה-ZIP · בפעם הראשונה מריצים את `התקנה ראשונה.bat`.
+
 **מה חסר לי - סרטים ופרקים בלי כתוביות בעברית**
 
 ```text
