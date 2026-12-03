@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מנקה כתוביות</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#fff; --ink:#1d2330; --muted:#6b7280; --line:#e3e6eb;
+    --accent:#1565c0; --accent-ink:#fff; --del:#c62828; --del-bg:#fdecec; --ok:#2e7d32; --warn-bg:#fff6e0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+  header{background:var(--ink);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:20px;margin:0;font-weight:700}
+  header .sub{color:#c9ced8;font-size:13px}
+  header .spacer{flex:1}
+  main{max-width:1150px;margin:0 auto;padding:18px}
+  button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
+  button:hover{border-color:#b9c0cb}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  button.primary:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.5;cursor:default}
+  #drop{border:2px dashed #aab2bf;border-radius:14px;background:#fff;padding:34px 20px;text-align:center;cursor:pointer;transition:.15s}
+  #drop.over{border-color:var(--accent);background:#eef4fd}
+  #drop .big{font-size:20px;font-weight:700;margin-bottom:6px}
+  #drop .small{color:var(--muted);font-size:13px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px 22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0}
+  .opts label{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+  .opts .title{font-weight:700;width:100%;margin-bottom:2px}
+  .file{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden}
+  .fhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:#fafbfc}
+  .fname{font-weight:700;direction:ltr;unicode-bidi:plaintext;word-break:break-all}
+  .stats{color:var(--muted);font-size:13px}
+  .stats b{color:var(--del)}
+  .fhead .spacer{flex:1}
+  .saved{color:var(--ok);font-weight:600;font-size:13px}
+  .err{color:var(--del);font-weight:600;font-size:13px}
+  .filter{display:flex;gap:4px}
+  .filter button{padding:4px 10px;font-size:13px}
+  .filter button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  table{width:100%;border-collapse:collapse}
+  td{border-bottom:1px solid var(--line);padding:6px 10px;vertical-align:top}
+  tr.del td{background:var(--del-bg)}
+  tr.del .txt{text-decoration:line-through;color:#9a3b3b}
+  tr.changed .txt{background:var(--warn-bg)}
+  td.chk{width:70px;white-space:nowrap}
+  td.num{width:48px;color:var(--muted);font-size:13px}
+  td.time{width:120px;direction:ltr;text-align:left;color:var(--muted);font-size:12px;font-family:Consolas,monospace;white-space:nowrap}
+  .txt{white-space:pre-wrap;outline:none;border-radius:6px;padding:2px 4px;min-height:1.4em;unicode-bidi:plaintext}
+  .txt:focus{background:#eef4fd;box-shadow:0 0 0 2px #bcd4f6}
+  .reason{display:inline-block;margin-top:3px;font-size:11px;background:var(--del);color:#fff;border-radius:999px;padding:1px 8px}
+  .rows{max-height:520px;overflow:auto}
+  .empty{color:var(--muted);padding:16px;text-align:center}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+  #toast.show{opacity:1}
+  .hint{color:var(--muted);font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>מנקה כתוביות</h1>
+  <span class="sub">מוחק קרדיטים, פרסומות ורעש · עריכה · שמירה</span>
+  <span class="spacer"></span>
+  <button id="saveAll" class="primary" disabled>💾 שמור הכל</button>
+</header>
+
+<main>
+  <div id="drop">
+    <div class="big">גרור לכאן קובץ כתוביות אחד או כמה</div>
+    <div class="small">או לחץ כאן כדי לבחור · קבצי SRT · עברית בכל קידוד</div>
+    <input id="pick" type="file" accept=".srt,.txt" multiple hidden>
+  </div>
+
+  <div class="opts">
+    <div class="title">מה לנקות</div>
+    <label><input type="checkbox" id="oCredits" checked> קרדיטים ופרסומות (תרגום, סנכרון, אתרים)</label>
+    <label><input type="checkbox" id="oEndCredits" checked> כל מה שאחרי פרסומת בסוף הסרט</label>
+    <label><input type="checkbox" id="oEnglish"> שורות באנגלית בלבד</label>
+    <label><input type="checkbox" id="oJunk" checked> ג'יבריש וכתוביות ריקות</label>
+    <label><input type="checkbox" id="oSymbols" checked> סימנים מיותרים ( | ] [ ) ופיסוק הפוך</label>
+    <label><input type="checkbox" id="oOcr"> תיקון שגיאות OCR נפוצות (לכתוביות שחולצו מהתמונה)</label>
+    <label><input type="checkbox" id="oTags"> הסרת תגיות עיצוב (נטוי, מיקום)</label>
+    <div class="title" style="margin-top:6px">שמירה</div>
+    <label><input type="checkbox" id="oNewName"> לשמור כקובץ חדש (במקום להחליף את המקורי)</label>
+  </div>
+
+  <div id="files"></div>
+  <div class="hint">טיפ: אפשר ללחוץ על כל שורה ולערוך אותה. התיבה "מחק" מסמנת מה יימחק בשמירה - אפשר לבטל או להוסיף סימון ידנית.</div>
+</main>
+<div id="toast"></div>
+
+<script id="logic">
+"use strict";
+const HEB = "א-ת";
+
+// ---------- קריאת קבצים ----------
+function decode(buf){
+  const b = new Uint8Array(buf);
+  if (b[0]===0xEF && b[1]===0xBB && b[2]===0xBF) return {text:new TextDecoder("utf-8").decode(b.subarray(3)), enc:"UTF-8"};
+  if (b[0]===0xFF && b[1]===0xFE) return {text:new TextDecoder("utf-16le").decode(b.subarray(2)), enc:"UTF-16"};
+  if (b[0]===0xFE && b[1]===0xFF) return {text:new TextDecoder("utf-16be").decode(b.subarray(2)), enc:"UTF-16"};
+  try { return {text:new TextDecoder("utf-8",{fatal:true}).decode(b), enc:"UTF-8"}; }
+  catch(e){ return {text:new TextDecoder("windows-1255").decode(b), enc:"Windows-1255"}; }
+}
+
+function parseSrt(text){
+  text = text.replace(/\r\n?/g,"\n").replace(/^﻿/,"");
+  const cues = [];
+  const re = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})[^\n]*\n?([\s\S]*?)(?=\n\s*\n\s*\d+\s*\n\s*\d{1,2}:\d{2}:\d{2}|\n\s*\n\s*\d{1,2}:\d{2}:\d{2}[,.]\d|\s*$)/g;
+  let m;
+  while ((m = re.exec(text))){
+    cues.push({start:m[1].replace(".",","), end:m[2].replace(".",","), text:m[3].replace(/\n+$/,"").replace(/^\n+/,"")});
+  }
+  return cues;
+}
+const toSec = t => { const [h,m,s] = t.replace(",",".").split(":"); return (+h)*3600+(+m)*60+(+s); };
+
+// ---------- זיהוי קרדיטים ----------
+const CREDIT_RES = [
+  [/(www\.|https?:|\.com\b|\.co\.il\b|\.net\b|\.org\b|\.club\b|\.tv\b|\.me\b|\.io\b|\.info\b|\.biz\b)/i, "כתובת אתר"],
+  [/(תורגם|תרגום|תירגם|תרגמה|תרגמו|מתרגם|תרגם\b)/, "קרדיט תרגום"],
+  [/(סונכרן|סנכרון|סינכרון|סנכרן|סינכרן|תוזמן|תזמון)/, "קרדיט סנכרון"],
+  [/(הגהה|הוגה|עריכה לשונית|נערך ע)/, "קרדיט עריכה"],
+  [/(קודד|קידוד|קודדו|הועלה ע|הועלה על ידי|ריפ ע)/, "קרדיט קידוד"],
+  [/(צפייה והורדת|צפיה והורדת|להוריד ולצפות|כנסו אלינו|היכנסו|הכנסו לאתר|באתר שלנו|לאתר שלנו|הצטרפו|עקבו אחרינו|בקרו אותנו|תכנים באיכות)/, "פרסומת"],
+  [/(צפייה (מהנה|נעימה)|צפיה (מהנה|נעימה)|תהנו מהצפייה|תיהנו מהצפייה)/, "ברכת צפייה"],
+  [/(טלגרם|telegram|פייסבוק|facebook|אינסטגרם|instagram|דיסקורד|discord|וואטסאפ|whatsapp|טיקטוק|tiktok)/i, "רשת חברתית"],
+  [/(subtitles?\s+by|subs?\s+by|translated\s+by|synced?\s+by|sync\s*&|corrected\s+by|ripped\s+by|encoded\s+by|downloaded\s+from|opensubtitles|addic7ed|subscene|yify|yts\b|rarbg|advertise your product|become vip|rate this subtitle|support us)/i, "קרדיט באנגלית"],
+  [/(ktuvit|כתובית\.?נט|wizdom|torec|טורק|subcenter|sub\s*center|סאב\s*סנטר|screwzira|הורד מ|הורדה מ|כתוביות מ|מוריד[יי]?ם)/i, "אתר כתוביות"],
+  [/^[\s\-=~*#_]*(-=|=-|~|\*{2,})/, "קישוט קרדיט"],
+];
+function creditReason(text){
+  const t = text.replace(/<[^>]+>|\{[^}]*\}/g,"");
+  for (const [re,why] of CREDIT_RES) if (re.test(t)) return why;
+  return null;
+}
+const AD_RE = /(צפייה והורדת|צפיה והורדת|להוריד ולצפות|כנסו אלינו|www\.|\.com\b|\.club\b|\.co\.il\b)/i;
+
+// ---------- ניקוי שורות ----------
+const WORDS = {
+  "לר":"לך","שלר":"שלך","אותר":"אותך","איתר":"איתך","אליר":"אליך","עליר":"עליך","בשבילר":"בשבילך",
+  "ממר":"ממך","בלעדיר":"בלעדיך","מאחוריר":"מאחוריך","לפניר":"לפניך","עצמר":"עצמך","איר":"איך","אירך":"איך",
+  "נלר":"נלך","נלרך":"נלך","אלר":"אלך","אלרך":"אלך","הולר":"הולך","תלר":"תלך","צריר":"צריך","צרירך":"צריך",
+  "צריכלה":"צריכה","דרר":"דרך","הדררך":"הדרך","שלומר":"שלומך","נכוו":"נכון","מביו":"מבין","מתכווו":"מתכוון",
+  "הרימוו":"הרימון","המדדיין":"המזדיין","המדדיינים":"המזדיינים","מדדיין":"מזדיין","חוא":"הוא","אתחי":"אחי",
+  "קא":"לא","נגגמר":"נגמר","נפגשנול":"נפגשנו?","ברורל":"ברור?","מזלל":"מזל?","כד":"כדי"
+};
+const FINAL = {"כ":"ך","מ":"ם","נ":"ן","פ":"ף","צ":"ץ"};
+
+function fixWord(w){
+  const m = w.match(/^(["(]*)(.*?)([.,!?:;")…]*)$/);
+  let [, pre, word, post] = m;
+  if (WORDS[word]) word = WORDS[word];
+  else if (new RegExp(`^[${HEB}]{2,}$`).test(word) && FINAL[word.slice(-1)]) word = word.slice(0,-1)+FINAL[word.slice(-1)];
+  return pre+word+post;
+}
+
+function cleanLine(line, o){
+  if (o.tags) line = line.replace(/<\/?[a-z][^>]*>/gi,"").replace(/\{[^}]*\}/g,"");
+  line = line.replace(/[‎‏‪-‮]/g,"");
+  if (o.symbols){
+    // מנקים רק את הטקסט - תגיות עיצוב כמו <i> או {\an8} נשארות כמו שהן
+    const parts = line.split(/(<\/?[a-z][^>]*>|\{[^}]*\})/i);
+    for (let i=0;i<parts.length;i+=2){
+      parts[i] = parts[i].replace(/[\u0591-\u05C7]/g,"").replace(/[|\[\]{}=_~^*#@$%&\\\/]/g," ");
+    }
+    line = parts.join("").replace(/\s+/g," ").trim();
+    // פיסוק שקפץ לתחילת שורה בעברית - חוזר לסוף (מקף של דיאלוג נשאר במקום)
+    const m = line.match(new RegExp(`^([?!.,:…]+)\\s*(?=[${HEB}])(.*)$`));
+    if (m) line = m[2].trim() + [...m[1]].reverse().join("");
+    line = line.replace(/\s+([.,!?:])/g,"$1").replace(/,\s*\.|\.\s*,/g,",").replace(/\.\s\.(\s\.)?/g,"...");
+    if ((line.match(/"/g)||[]).length===1) line = line.replace('"',"");
+  }
+  if (o.ocr){
+    line = line.replace(new RegExp(`(^|[^${HEB}])(אח'י|אח'|את')(?=[\\s.,!?]|$)`,"g"),"$1אחי");
+    line = line.replace(new RegExp(`(?<=[${HEB}])ות'(?=[\\s.,!?]|$)`,"g"),"ות!");
+    line = line.replace(new RegExp(`(?<=[${HEB}]{2})([תמד])'(?=[\\s.,!?]|$)`,"g"),"$1י");
+    line = line.replace(new RegExp(`(?<=[${HEB}]{2})'$`),"!");
+    line = line.replace(/\?\s*ל\??(?=\s|$)/g,"?");
+    line = line.replace(new RegExp(`([ךםןףץ])[ורי](?=[\\s.,!?]|$)`,"g"),"$1");
+    line = line.split(" ").filter(Boolean).map(fixWord).join(" ");
+  }
+  return line.trim();
+}
+
+function isJunk(text){
+  if (/♪|♫/.test(text)) return false;                       // שיר
+  text = text.replace(/<[^>]+>|\{[^}]*\}/g,"");
+  const letters = (text.match(new RegExp(`[A-Za-z${HEB}]`,"g"))||[]).length;
+  if (letters===0) return !/♪/.test(text);
+  const heb = (text.match(new RegExp(`[${HEB}]`,"g"))||[]).length;
+  // מילה עברית לא מתחילה באות סופית (ן ם ך ף ץ) - זה רעש של OCR
+  if (/(^|[\s"'(\-])[ךםןףץ]/.test(text)) return true;
+  for (const w of text.split(/\s+/)){
+    const c = w.replace(/[.,!?"']/g,"");
+    if (/\d/.test(c) && new RegExp(`[${HEB}]`).test(c) && !new RegExp(`^[הלבמוכש]-?\\d+$`).test(c)) return true;
+  }
+  if (heb>=8){
+    const rare = (text.match(/[סטץףצקג]/g)||[]).length;
+    if (rare/heb > 0.55) return true;
+  }
+  const ws = text.split(/\s+/).filter(Boolean);
+  const short = ws.filter(w => w.replace(/[^\p{L}\p{N}]/gu,"").length<=1).length;
+  return ws.length>=3 && short/ws.length>0.5;
+}
+const isEnglishOnly = t => { const lat=(t.match(/[A-Za-z]/g)||[]).length, heb=(t.match(new RegExp(`[${HEB}]`,"g"))||[]).length; return lat>=3 && heb===0; };
+
+// מחזיר לכל כתובית: newText, del (האם למחוק), reason
+function analyze(cues, o){
+  const out = cues.map(c => {
+    let lines = c.text.split("\n").map(l => cleanLine(l,o)).filter(l => l.length);
+    const hadText = lines.length > 0;
+    if (o.junk) lines = lines.filter(l => !isJunk(l));          // שורת ג'יבריש בודדת נמחקת, השאר נשאר
+    const t = lines.join("\n");
+    let reason = null;
+    if (o.credits) reason = creditReason(c.text);
+    if (!reason && o.junk && !t) reason = hadText ? "ג'יבריש" : "ריקה";
+    if (!reason && o.english && isEnglishOnly(t)) reason = "אנגלית";
+    return {orig:c.text, text:t, start:c.start, end:c.end, del:!!reason, reason};
+  });
+  if (o.endCredits && out.length){
+    const total = toSec(out[out.length-1].end);
+    let cut = -1;   // הפרסומת האחרונה בסוף הסרט - כל מה שאחריה הוא כתוביות סיום
+    out.forEach((c,i) => { if (AD_RE.test(c.orig) && toSec(c.start) > total*0.85) cut = i; });
+    if (cut >= 0) for (let i=cut;i<out.length;i++) if (!out[i].del){ out[i].del = true; out[i].reason = "כתוביות סיום"; }
+  }
+  return out;
+}
+
+function buildSrt(rows){
+  const keep = rows.filter(r => !r.del && r.text.trim());
+  return keep.map((r,i) => `${i+1}\r\n${r.start} --> ${r.end}\r\n${r.text.replace(/\n/g,"\r\n")}\r\n`).join("\r\n");
+}
+</script>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const OPT_IDS = {credits:"oCredits", endCredits:"oEndCredits", english:"oEnglish", junk:"oJunk", symbols:"oSymbols", ocr:"oOcr", tags:"oTags", newName:"oNewName"};
+const opts = () => Object.fromEntries(Object.entries(OPT_IDS).map(([k,id]) => [k, $(id).checked]));
+try { const s = JSON.parse(localStorage.getItem("subclean-opts")||"{}"); for (const [k,id] of Object.entries(OPT_IDS)) if (k in s) $(id).checked = s[k]; } catch(e){}
+
+const files = [];   // {name, handle, enc, cues, rows, filter, el, status}
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600); }
+
+async function addFile(file, handle){
+  if (!/\.(srt|txt)$/i.test(file.name)){ toast(`${file.name} - לא קובץ כתוביות`); return; }
+  const {text, enc} = decode(await file.arrayBuffer());
+  const cues = parseSrt(text);
+  if (!cues.length){ toast(`${file.name} - לא נמצאו כתוביות`); return; }
+  const f = {name:file.name, handle, enc, cues, filter:"del", status:""};
+  f.rows = analyze(cues, opts());
+  files.push(f);
+  render();
+}
+
+function reanalyze(){
+  const o = opts();
+  try { localStorage.setItem("subclean-opts", JSON.stringify(o)); } catch(e){}
+  for (const f of files){ f.rows = analyze(f.cues, o); f.status = ""; }
+  render();
+}
+Object.values(OPT_IDS).forEach(id => $(id).addEventListener("change", id==="oNewName" ? ()=>{ try{localStorage.setItem("subclean-opts",JSON.stringify(opts()));}catch(e){} } : reanalyze));
+
+function render(){
+  const box = $("files");
+  box.innerHTML = "";
+  files.forEach((f, fi) => {
+    const nDel = f.rows.filter(r => r.del).length;
+    const nChanged = f.rows.filter(r => !r.del && r.text !== r.orig).length;
+    const el = document.createElement("div");
+    el.className = "file";
+    el.innerHTML = `
+      <div class="fhead">
+        <span class="fname"></span>
+        <span class="stats">${f.rows.length} כתוביות · <b>${nDel} יימחקו</b> · ${nChanged} תוקנו · ${f.enc}</span>
+        <span class="spacer"></span>
+        <span class="filter">
+          <button data-f="del">רק מה שיימחק</button>
+          <button data-f="changed">מה שתוקן</button>
+          <button data-f="all">הכל</button>
+        </span>
+        <span class="${f.status.startsWith("✗")?"err":"saved"}">${f.status}</span>
+        <button class="primary save">💾 שמור</button>
+        <button class="remove" title="הסר מהרשימה">✕</button>
+      </div>
+      <div class="rows"><table><tbody></tbody></table></div>`;
+    el.querySelector(".fname").textContent = f.name;
+    el.querySelectorAll(".filter button").forEach(b => { if (b.dataset.f===f.filter) b.classList.add("on"); b.onclick = () => { f.filter=b.dataset.f; render(); }; });
+    el.querySelector(".save").onclick = () => saveFile(f);
+    el.querySelector(".remove").onclick = () => { files.splice(fi,1); render(); };
+    const tb = el.querySelector("tbody");
+    let shown = 0;
+    f.rows.forEach((r, i) => {
+      const changed = !r.del && r.text !== r.orig;
+      if (f.filter==="del" && !r.del) return;
+      if (f.filter==="changed" && !changed) return;
+      shown++;
+      const tr = document.createElement("tr");
+      if (r.del) tr.className = "del"; else if (changed) tr.className = "changed";
+      tr.innerHTML = `<td class="chk"><label><input type="checkbox"> מחק</label></td><td class="num">${i+1}</td><td class="time">${r.start}</td><td><div class="txt" contenteditable="true" spellcheck="false"></div></td>`;
+      const cb = tr.querySelector("input"); cb.checked = r.del;
+      cb.onchange = () => { r.del = cb.checked; if (!cb.checked) r.reason = null; else r.reason = r.reason || "ידני"; f.status=""; render(); };
+      const tx = tr.querySelector(".txt"); tx.textContent = r.text || r.orig;
+      tx.addEventListener("input", () => { r.text = tx.innerText.replace(/\n+$/,""); f.status=""; });
+      if (r.reason){ const s=document.createElement("span"); s.className="reason"; s.textContent=r.reason; tr.children[3].appendChild(s); }
+      tb.appendChild(tr);
+    });
+    if (!shown) el.querySelector(".rows").innerHTML = `<div class="empty">${f.filter==="del"?"אין מה למחוק בקובץ הזה 👍":"אין שורות להצגה"}</div>`;
+    box.appendChild(el);
+  });
+  $("saveAll").disabled = !files.length;
+}
+
+// ---------- שמירה ----------
+function outName(name, asNew){
+  const base = name.replace(/\.txt$/i,"");          // x.srt.txt -> x.srt
+  if (!asNew) return /\.srt$/i.test(base) ? base : base + ".srt";
+  return base.replace(/\.srt$/i,"") + ".נקי.srt";
+}
+async function saveFile(f){
+  const data = new Blob(["﻿" + buildSrt(f.rows)], {type:"text/plain;charset=utf-8"});
+  const o = opts();
+  try {
+    if (f.handle && !o.newName && f.handle.createWritable && outName(f.name,false)===f.name){
+      let p = await f.handle.queryPermission({mode:"readwrite"});
+      if (p !== "granted") p = await f.handle.requestPermission({mode:"readwrite"});
+      if (p === "granted"){
+        const w = await f.handle.createWritable(); await w.write(data); await w.close();
+        f.status = "✓ נשמר (הקובץ המקורי עודכן)"; render(); toast("נשמר: " + f.name); return;
+      }
+    }
+    if (window.showSaveFilePicker){
+      const h = await window.showSaveFilePicker({suggestedName: outName(f.name, o.newName),
+        types:[{description:"כתוביות SRT", accept:{"text/plain":[".srt"]}}]});
+      const w = await h.createWritable(); await w.write(data); await w.close();
+      f.status = "✓ נשמר"; render(); toast("נשמר: " + h.name); return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(data); a.download = outName(f.name, o.newName);
+    document.body.appendChild(a); a.click(); a.remove();
+    f.status = "✓ ירד לתיקיית ההורדות"; render();
+  } catch(e){
+    if (e && e.name === "AbortError") return;
+    f.status = "✗ השמירה נכשלה"; render(); toast("השמירה נכשלה: " + (e && e.message || e));
+  }
+}
+$("saveAll").onclick = async () => { for (const f of files) await saveFile(f); };
+
+// ---------- גרירה ובחירה ----------
+const drop = $("drop");
+["dragenter","dragover"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev==="drop" || e.target===document.documentElement) drop.classList.remove("over"); }));
+document.addEventListener("drop", async e => {
+  const items = [...(e.dataTransfer.items||[])].filter(it => it.kind==="file");
+  const pending = items.map(it => (it.getAsFileSystemHandle ? it.getAsFileSystemHandle().catch(()=>null) : Promise.resolve(null)).then(h => ({h, file: it.getAsFile()})));
+  for (const {h, file} of await Promise.all(pending)){
+    if (h && h.kind === "directory") continue;
+    if (file) await addFile(file, h && h.kind==="file" ? h : null);
+  }
+});
+drop.onclick = async () => {
+  if (window.showOpenFilePicker){
+    try {
+      const hs = await window.showOpenFilePicker({multiple:true, types:[{description:"כתוביות", accept:{"text/plain":[".srt",".txt"]}}]});
+      for (const h of hs) await addFile(await h.getFile(), h);
+    } catch(e){}
+  } else $("pick").click();
+};
+$("pick").onchange = async e => { for (const f of e.target.files) await addFile(f, null); e.target.value=""; };
+</script>
+</body>
+</html>

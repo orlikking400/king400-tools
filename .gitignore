@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.exe
+*.apk
+*.zip
+*.srt
+*.mkv
+*.mp4
+*.mp3
+דוח*.html
+*.json

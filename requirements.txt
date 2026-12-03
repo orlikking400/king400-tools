@@ -1,0 +1,9 @@
+Pillow
+beautifulsoup4
+certifi
+mutagen
+numpy
+opencv-python
+paramiko
+pytesseract
+requests
