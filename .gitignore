@@ -10,3 +10,4 @@ __pycache__/
 דוח*.html
 *.json
 !tweaks/dist/*.deb
+!downloads/*.zip
