@@ -42,7 +42,12 @@ def add_ffmpeg_to_path():
 
 
 add_ffmpeg_to_path()
-VERSION = '1.3'
+
+if sys.stdout is None:
+    sys.stdout = open(os.devnull, 'w', encoding='utf-8')
+if sys.stderr is None:
+    sys.stderr = open(os.devnull, 'w', encoding='utf-8')
+VERSION = '1.7'
 NOWIN = 0x08000000 if os.name == 'nt' else 0
 AUDIO_EXT = {'.mp3', '.wav', '.flac', '.m4a', '.ogg', '.aac', '.wma', '.opus', '.mp4', '.mkv', '.webm', '.aiff', '.aif'}
 
@@ -187,21 +192,33 @@ def dialog(kind, **a):
 def log(j, msg):
     j['log'].append(msg)
     j['log'] = j['log'][-40:]
+    filelog(f"[{j['id']}] {msg}")
+
+
+def filelog(msg):
+    try:
+        with open(HERE / 'log.txt', 'a', encoding='utf-8') as f:
+            f.write(time.strftime('%d/%m %H:%M:%S ') + msg + '\n')
+    except Exception:
+        pass
 
 
 def new_job(fn, *args):
     j = {'id': uuid.uuid4().hex[:10], 'state': 'running', 'log': [], 'out': [], 'error': None,
          'start': time.time(), 'end': None, 'result': None, 'progress': None}
     JOBS[j['id']] = j
+    filelog(f"[{j['id']}] התחלה: {fn.__name__} {args}")
 
     def go():
         try:
             fn(j, *args)
             j['state'] = 'done'
         except Exception as e:
+            import traceback
             j['state'] = 'error'
             j['error'] = str(e)
             log(j, 'שגיאה: ' + str(e))
+            filelog(traceback.format_exc())
         j['end'] = time.time()
     threading.Thread(target=go, daemon=True).start()
     return j['id']
@@ -301,7 +318,29 @@ def run_engine(j, src, model, fmt, tmp):
     try:
         with SEP_LOCK:
             j['phase'] = 'טוען מודל (בפעם הראשונה הוא יורד, זה לוקח כמה דקות)'
-            sep = get_separator(model, tmp, fmt)
+            watching = [True]
+
+            def watch():
+                # מציג כמה MB של המודל כבר ירדו
+                start = sum(f.stat().st_size for f in MODELS.rglob('*') if f.is_file())
+                while watching[0]:
+                    time.sleep(1.5)
+                    try:
+                        now = sum(f.stat().st_size for f in MODELS.rglob('*') if f.is_file())
+                    except Exception:
+                        continue
+                    if now > start and watching[0]:
+                        j['phase'] = f'מוריד את המודל · {(now - start) / 1048576:.0f} MB (רק בפעם הראשונה)'
+                        filelog(f"[{j['id']}] הורדה: {(now - start) / 1048576:.0f} MB")
+            threading.Thread(target=watch, daemon=True).start()
+            sys.stderr = TqdmCatcher(j, real_err)
+            try:
+                sep = get_separator(model, tmp, fmt)
+            finally:
+                watching[0] = False
+                sys.stderr = real_err
+                j['progress'] = None
+            log(j, 'המודל נטען')
             j['phase'] = 'מפריד'
             j['progress'] = 0
             sys.stderr = TqdmCatcher(j, real_err)
@@ -798,7 +837,7 @@ def engine_ok():
         try:
             import importlib, importlib.util
             importlib.invalidate_caches()
-            _ENGINE[0] = importlib.util.find_spec('audio_separator') is not None
+            _ENGINE[0] = all(importlib.util.find_spec(m) is not None for m in ('audio_separator', 'audioread', 'torch'))
         except Exception:
             _ENGINE[0] = False
     return _ENGINE[0]
@@ -824,11 +863,39 @@ def watchdog():
             os._exit(0)
 
 
+class Server(ThreadingHTTPServer):
+    # ב-Windows, reuse מאפשר לכמה עותקים לתפוס את אותו פורט - לא רוצים את זה
+    allow_reuse_address = False
+
+    def server_bind(self):
+        if os.name == 'nt' and hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def kill_old_copies():
+    """סוגר עותקים ישנים של התוכנה שנשארו פתוחים ברקע (רק של vocal_remover.py)."""
+    if os.name != 'nt':
+        return
+    ps = ("Get-CimInstance Win32_Process -Filter \"Name like 'python%%'\" | "
+          "Where-Object { $_.CommandLine -like '*vocal_remover.py*' -and $_.ProcessId -ne %d -and $_.ProcessId -ne %d } | "
+          "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" % (os.getpid(), os.getppid()))
+    # (ב-venv של Windows, pythonw הוא משגר שמריץ אותנו כתהליך-בן - אסור לסגור אותו, אחרת נסגרים גם אנחנו)
+    try:
+        subprocess.run(['powershell', '-NoProfile', '-Command', ps], timeout=20, creationflags=NOWIN,
+                       capture_output=True)
+        time.sleep(0.8)
+    except Exception:
+        pass
+
+
 def main():
     files = [a for a in sys.argv[1:] if os.path.isfile(a)]
     url = f'http://127.0.0.1:{PORT}/'
+    if '--keep-old' not in sys.argv:
+        kill_old_copies()
     try:
-        srv = ThreadingHTTPServer(('0.0.0.0', PORT), H)
+        srv = Server(('0.0.0.0', PORT), H)
     except OSError:
         # כבר פתוח. אם זו גרסה ישנה (או בלי המנוע) - סוגרים אותה ופותחים מחדש
         import urllib.request
@@ -849,11 +916,12 @@ def main():
         for _ in range(20):
             time.sleep(0.5)
             try:
-                srv = ThreadingHTTPServer(('0.0.0.0', PORT), H)
+                srv = Server(('0.0.0.0', PORT), H)
                 break
             except OSError:
                 pass
         if srv is None:
+            startlog('port still busy after quitting old copy')
             open_window(url)
             return
     if files:
@@ -861,11 +929,26 @@ def main():
     if '--stay' not in sys.argv:
         threading.Thread(target=watchdog, daemon=True).start()
     threading.Thread(target=device_name, daemon=True).start()
+    startlog('server listening on ' + url)
     if '--no-window' not in sys.argv:
         threading.Timer(0.4, lambda: open_window(url)).start()
     print('מסיר קולות פועל:', url)
     srv.serve_forever()
 
 
+def startlog(msg):
+    try:
+        with open(HERE / 'start-log.txt', 'a', encoding='utf-8') as f:
+            f.write(time.strftime('%H:%M:%S ') + msg + '\n')
+    except Exception:
+        pass
+
+
 if __name__ == '__main__':
-    main()
+    startlog(f'start pid={os.getpid()} ppid={os.getppid()} exe={sys.executable} args={sys.argv[1:]}')
+    try:
+        main()
+    except BaseException as e:
+        import traceback
+        startlog('CRASH: ' + traceback.format_exc())
+        raise
