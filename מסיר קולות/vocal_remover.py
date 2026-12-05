@@ -257,12 +257,17 @@ def stem_key(fname):
     return 'other'
 
 
-def do_separate(j, path, stems, quality, fmt):
-    src = Path(path)
-    model = MODEL_MAP[(stems, quality)]
-    tmp = WORK / ('sep_' + j['id'])
+def run_engine(j, src, model, fmt, tmp):
+    """מריץ את מנוע ההפרדה ומחזיר {ערוץ: קובץ} בתיקייה הזמנית."""
     tmp.mkdir(parents=True, exist_ok=True)
-    dest = unique_path(OUT / safe_name(src.stem))
+    src = Path(src)
+    if src.suffix.lower() not in ('.wav', '.flac', '.mp3', '.ogg'):
+        # וידאו / M4A וכו' - מחלצים קודם את הקול
+        j['phase'] = 'מחלץ את הקול מהקובץ'
+        wav = tmp / 'input' / (safe_name(src.stem) + '.wav')
+        wav.parent.mkdir(parents=True, exist_ok=True)
+        run(['ffmpeg', '-y', '-v', 'error', '-i', str(src), '-vn', '-map', '0:a:0', '-ac', '2', '-ar', '44100', '-c:a', 'pcm_s16le', str(wav)])
+        src = wav
     log(j, 'מעבד על ' + device_name())
     handler = JobLog(j)
     lg = logging.getLogger('audio_separator')
@@ -281,18 +286,28 @@ def do_separate(j, path, stems, quality, fmt):
                 sys.stderr = real_err
     finally:
         lg.removeHandler(handler)
-    j['phase'] = 'מסדר קבצים'
-    dest.mkdir(parents=True, exist_ok=True)
     got = {}
     for f in files:
         fp = Path(f)
         if not fp.is_absolute():
             fp = tmp / fp
-        if not fp.exists():
-            continue
-        k = stem_key(fp.name)
-        if k in got:
-            continue
+        if fp.exists():
+            got.setdefault(stem_key(fp.name), fp)
+    if not got:
+        raise RuntimeError('המנוע לא החזיר קבצים')
+    return got
+
+
+def do_separate(j, path, stems, quality, fmt):
+    src = Path(path)
+    model = MODEL_MAP[(stems, quality)]
+    tmp = WORK / ('sep_' + j['id'])
+    dest = unique_path(OUT / safe_name(src.stem))
+    raw = run_engine(j, src, model, fmt, tmp)
+    j['phase'] = 'מסדר קבצים'
+    dest.mkdir(parents=True, exist_ok=True)
+    got = {}
+    for k, fp in raw.items():
         target = dest / f'{STEM_HE[k]}{fp.suffix.lower()}'
         shutil.move(str(fp), str(target))
         got[k] = target
@@ -310,12 +325,65 @@ def do_separate(j, path, stems, quality, fmt):
         except Exception as e:
             log(j, 'לא הצלחתי לבנות מנגינה משולבת: ' + str(e))
     shutil.rmtree(tmp, ignore_errors=True)
-    if not got:
-        raise RuntimeError('המנוע לא החזיר קבצים')
     j['out'] = [{'stem': k, 'label': STEM_HE[k], 'path': str(got[k])}
                 for k in STEM_ORDER if k in got]
     j['result'] = {'folder': str(dest), 'title': src.stem}
     log(j, 'נשמר ב: ' + str(dest))
+
+
+VIDEO_EXT = {'.mp4', '.mkv', '.webm', '.mov', '.avi', '.m4v', '.wmv', '.ts'}
+
+
+def has_video(path):
+    try:
+        out = run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=codec_type,disposition=attached_pic',
+                   '-of', 'json', str(path)])
+        for st in json.loads(out).get('streams', []):
+            if not st.get('disposition', {}).get('attached_pic'):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def do_bgremove(j, path, quality, fmt, keep):
+    """מסיר מוזיקת רקע: משאיר דיבור / שירה. בסרטון - מחזיר סרטון עם הקול הנקי."""
+    src = Path(path)
+    model = MODEL_MAP[('2', quality)]
+    tmp = WORK / ('bg_' + j['id'])
+    folder = unique_path(OUT / 'בלי מוזיקת רקע' / safe_name(src.stem))
+    raw = run_engine(j, src, model, 'wav', tmp)
+    voice = raw.get('vocals')
+    music = raw.get('instrumental')
+    if not voice:
+        raise RuntimeError('לא נמצא דיבור / שירה בקובץ')
+    j['phase'] = 'בונה את הקובץ הנקי'
+    j['progress'] = None
+    folder.mkdir(parents=True, exist_ok=True)
+    clean = folder / f'בלי מוזיקה.{fmt}'
+    k = max(0.0, min(1.0, keep / 100.0))
+    if k > 0 and music:
+        run(['ffmpeg', '-y', '-v', 'error', '-i', str(voice), '-i', str(music), '-filter_complex',
+             f'[1:a]volume={k:.3f}[m];[0:a][m]amix=inputs=2:normalize=0', *CODEC[fmt], str(clean)])
+    else:
+        run(['ffmpeg', '-y', '-v', 'error', '-i', str(voice), *CODEC[fmt], str(clean)])
+    out = [{'stem': 'vocals', 'label': 'בלי מוזיקה', 'path': str(clean)}]
+    if music:
+        mus = folder / f'רק המוזיקה.{fmt}'
+        run(['ffmpeg', '-y', '-v', 'error', '-i', str(music), *CODEC[fmt], str(mus)])
+        out.append({'stem': 'instrumental', 'label': 'רק המוזיקה (מה שהוסר)', 'path': str(mus)})
+    video = None
+    if src.suffix.lower() in VIDEO_EXT and has_video(src):
+        j['phase'] = 'מכניס את הקול הנקי לסרטון'
+        ext = src.suffix.lower() if src.suffix.lower() in ('.mp4', '.mkv', '.mov', '.m4v') else '.mkv'
+        video = folder / f'{safe_name(src.stem)} - בלי מוזיקה{ext}'
+        run(['ffmpeg', '-y', '-v', 'error', '-i', str(src), '-i', str(clean),
+             '-map', '0:v:0', '-map', '1:a:0', '-map', '0:s?', '-c:v', 'copy', '-c:s', 'copy',
+             '-c:a', 'aac', '-b:a', '256k', '-shortest', str(video)])
+        log(j, 'הסרטון נשמר: ' + str(video))
+    shutil.rmtree(tmp, ignore_errors=True)
+    j['out'] = out
+    j['result'] = {'folder': str(folder), 'title': src.stem, 'video': str(video) if video else None}
 
 
 # ---------------------------------------------------------------- כלי ffmpeg
@@ -634,6 +702,11 @@ class H(BaseHTTPRequestHandler):
                     return self.send_json({'error': 'מנוע ההפרדה לא מותקן. הפעל את "התקנה ראשונה.bat"'})
                 return self.send_json({'job': new_job(do_separate, check(a['path']), str(a.get('stems', '2')),
                                                       a.get('quality', 'best'), fmt_of(a))})
+            if route == 'bgremove':
+                if not engine_ok():
+                    return self.send_json({'error': 'מנוע ההפרדה לא מותקן. הפעל את "התקנה ראשונה.bat"'})
+                return self.send_json({'job': new_job(do_bgremove, check(a['path']), a.get('quality', 'best'),
+                                                      fmt_of(a), float(a.get('keep', 0)))})
             if route == 'pitch':
                 return self.send_json({'job': new_job(do_pitch, check(a['path']), float(a.get('semi', 0)),
                                                       float(a.get('tempo', 100)), fmt_of(a))})

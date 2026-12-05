@@ -197,6 +197,8 @@ const IC={
  piano:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v9M12 4v9M16 4v9M8 13v7M12 13v7M16 13v7"/>',
  other:'<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ nomus:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><path d="M3 3l18 18"/>',
+ film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
  upd:'<path d="M12 19V5M5 12l7-7 7 7"/>',
  dn:'<path d="M12 5v14M5 12l7 7 7-7"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
@@ -209,6 +211,7 @@ const STEM={vocals:['שירה','mic','#ff4f9a'],instrumental:['מנגינה','mu
 const TOOLS=[
  {id:'remover',name:'מסיר קולות',icon:'mic',h:'מסיר קולות',p:'מפריד את השירה מהמנגינה בעזרת בינה מלאכותית.<br>שירה בלי מנגינה, ומנגינה בלי מילים (קריוקי).'},
  {id:'splitter',name:'מפצל כלים',icon:'split',h:'מפצל כלים',p:'מפרק את השיר לשירה, תופים, בס וכלים אחרים.<br>אפשר גם 6 ערוצים: עם גיטרה ופסנתר.'},
+ {id:'bg',name:'בלי מוזיקת רקע',icon:'nomus',h:'הסרת מוזיקת רקע',p:'משאיר רק את הדיבור או השירה ומוריד את המוזיקה.<br>עובד גם על סרטונים: יוצא אותו סרטון, בלי המוזיקה.'},
  {id:'pitcher',name:'סולם וקצב',icon:'pitch',h:'שינוי סולם וקצב',p:'מעלה או מוריד את הסולם בלי לשנות מהירות,<br>ומאיץ או מאט בלי לשנות את הקול.'},
  {id:'bpm',name:'BPM וסולם',icon:'bpm',h:'זיהוי BPM וסולם',p:'מגלה את הקצב (BPM) ואת הסולם של השיר.'},
  {id:'cutter',name:'חותך',icon:'cut',h:'חותך שירים',p:'מסמנים קטע על גל הקול ושומרים אותו,<br>עם כניסה ויציאה הדרגתיות.'},
@@ -247,8 +250,8 @@ function home(id){
   <div class="hero"><h1>${t.h}</h1><p>${t.p}</p></div>
   <div class="drop" id="drop-${id}">
     <button class="big" data-pick>${svg('folder')} ${multi?'עיון והוספת שירים':'עיון בקבצים'}</button>
-    <div class="or">או לגרור לכאן קובץ שמע או וידאו${id=='remover'||id=='splitter'?' · או קישור מיוטיוב:':''}</div>
-    ${id=='remover'||id=='splitter'?`<div class="yt"><input placeholder="https://youtube.com/..." id="yt-${id}"><button class="btn" data-yt>${svg('yt')} טען</button></div>`:''}
+    <div class="or">או לגרור לכאן קובץ שמע או וידאו${['remover','splitter','bg'].includes(id)?' · או קישור מיוטיוב:':''}</div>
+    ${['remover','splitter','bg'].includes(id)?`<div class="yt"><input placeholder="https://youtube.com/..." id="yt-${id}"><button class="btn" data-yt>${svg('yt')} טען</button></div>`:''}
   </div>
   <div class="feat"><span><b>✔</b> פרטי לגמרי, הכול נשאר אצלך</span><span><b>✔</b> בלי הגבלת שירים</span><span><b>✔</b> MP3 · WAV · FLAC</span></div>`;
   const st=stage(id);
@@ -284,7 +287,7 @@ async function youtube(id){
 function loaded(id,files){
   if(id=='joiner'){S.joiner.files.push(...files);return joinerView()}
   S[id].src=files[0];
-  ({remover:sepView,splitter:sepView,pitcher:pitchView,bpm:bpmView,cutter:cutView})[id](id);
+  ({remover:sepView,splitter:sepView,bg:bgView,pitcher:pitchView,bpm:bpmView,cutter:cutView})[id](id);
 }
 function fileCard(f,id){
   return `<div class="file"><div class="ic">${svg('music','width="26" height="26" stroke="#fff"')}</div>
@@ -321,6 +324,27 @@ function sepView(id){
       const j=await wait(id,job,sp?'מפצל לכלים':'מפריד שירה ומנגינה');
       result(id,j.out,S[id].src.title,j.result.folder,()=>sepView(id));
     }catch(e){toast(e.message,1);sepView(id)}
+  };
+}
+
+/* ---------- הסרת מוזיקת רקע */
+function bgView(id){
+  stage(id).innerHTML=`<div class="hero"><h1>הסרת מוזיקת רקע</h1></div>
+  <div class="card">${fileCard(S[id].src,id)}
+   <div class="opts">
+    <div class="opt"><label>כמה מוזיקה להשאיר</label>${seg('keep',[['0','בכלל לא'],['10','רקע עדין 10%'],['25','25%']],optv(id,'keep','0'))}</div>
+    <div class="opt"><label>איכות</label>${seg('quality',[['best','הכי טובה'],['fast','מהירה']],optv(id,'quality','best'))}</div>
+    <div class="opt"><label>פורמט הקול</label>${seg('fmt',[['mp3','MP3'],['wav','WAV'],['flac','FLAC']],optv(id,'fmt','mp3'))}</div>
+   </div>
+   <div class="hint" style="background:#7c5cff14;border-color:#7c5cff55;color:#d9d0ff">🎬 אם זה סרטון, נוצר גם סרטון חדש עם הקול הנקי (התמונה לא משתנה ולא מאבדת איכות).</div>
+   ${INFO.engine===false?`<div class="hint">⚠ מנוע ההפרדה עוד לא מותקן. הפעל פעם אחת את "התקנה ראשונה.bat".</div>`:''}
+   <div class="actions"><button class="btn pri" id="go-bg">${svg('nomus')} הסר מוזיקת רקע</button></div>
+  </div>`;
+  bindSeg(id);
+  $('#go-bg').onclick=async()=>{
+    try{const {job}=await api('bgremove',{path:S[id].src.path,keep:+optv(id,'keep','0'),quality:optv(id,'quality','best'),fmt:optv(id,'fmt','mp3')});
+      const j=await wait(id,job,'מסיר מוזיקת רקע');
+      result(id,j.out,S[id].src.title,j.result.folder,()=>bgView(id),j.result.video)}catch(e){toast(e.message,1);bgView(id)}
   };
 }
 
@@ -471,7 +495,7 @@ function drawWave(cv,pk,color,prog){
   pk.forEach((v,i)=>{const h=Math.max(2,v*(H-6));c.fillStyle=(i/pk.length)<prog?color:color+'55';
     c.beginPath();c.roundRect?c.roundRect(i*bw+.5,(H-h)/2,Math.max(1,bw-1.5),h,1.5):c.rect(i*bw+.5,(H-h)/2,Math.max(1,bw-1.5),h);c.fill()});
 }
-async function result(id,out,title,folder,back){
+async function result(id,out,title,folder,back,video){
   stopAll();
   processing(id,'מכין נגן','טוען את הקבצים');
   const tr=[];
@@ -488,6 +512,7 @@ async function result(id,out,title,folder,back){
      <div class="tctl"><input type="range" class="vol" min="0" max="1.5" step="0.01" value="1" title="עוצמה"><button class="ibtn sv" title="שמור">${svg('save')}</button></div></div>`}).join('')}
    <div class="pfoot">
     <button class="btn pri" id="sa">${svg('save')} ${multi?'שמור הכול':'שמור'}</button>
+    ${video?`<button class="btn pri" id="vid">${svg('film')} ${INFO.remote?'הורד את הסרטון':'הסרטון בלי מוזיקה'}</button>`:''}
     ${multi?`<button class="btn" id="sm">${svg('mix')} שמור את המיקס ששומעים</button>`:''}
     ${INFO.remote?'':`<button class="btn" id="of">${svg('folder')} פתח תיקייה</button>`}
     <button class="btn" id="bk">${svg('back')} חזרה להגדרות</button>
@@ -522,6 +547,7 @@ async function result(id,out,title,folder,back){
   });
   $('#sa').onclick=()=>save(tr.map(t=>t.path),title);
   if($('#sm'))$('#sm').onclick=()=>saveMix(player,title);
+  if($('#vid'))$('#vid').onclick=()=>INFO.remote?save([video]):api('open',{path:video});
   if($('#of'))$('#of').onclick=()=>api('open',{path:folder});
   $('#bk').onclick=()=>{stopAll();back()};
   $('#nw').onclick=()=>{if(id=='joiner')S.joiner.files=[];home(id)};
