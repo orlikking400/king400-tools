@@ -18,7 +18,31 @@ for d in (WORK, MODELS, OUT):
     d.mkdir(parents=True, exist_ok=True)
 
 PORT = 8765
-VERSION = '1.2'
+
+
+def add_ffmpeg_to_path():
+    # אחרי התקנה עם winget, ffmpeg עוד לא ב-PATH של החלון הנוכחי - מוצאים אותו לבד
+    if shutil.which('ffmpeg'):
+        return
+    la = os.environ.get('LOCALAPPDATA', '')
+    cands = [os.path.join(la, 'Microsoft', 'WinGet', 'Links')]
+    pk = os.path.join(la, 'Microsoft', 'WinGet', 'Packages')
+    try:
+        for d in os.listdir(pk):
+            if d.lower().startswith('gyan.ffmpeg'):
+                for root, dirs, files in os.walk(os.path.join(pk, d)):
+                    if 'ffmpeg.exe' in files:
+                        cands.append(root)
+    except Exception:
+        pass
+    for c in cands:
+        if os.path.isfile(os.path.join(c, 'ffmpeg.exe')):
+            os.environ['PATH'] = c + os.pathsep + os.environ.get('PATH', '')
+            return
+
+
+add_ffmpeg_to_path()
+VERSION = '1.3'
 NOWIN = 0x08000000 if os.name == 'nt' else 0
 AUDIO_EXT = {'.mp3', '.wav', '.flac', '.m4a', '.ogg', '.aac', '.wma', '.opus', '.mp4', '.mkv', '.webm', '.aiff', '.aif'}
 
