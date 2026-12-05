@@ -1,0 +1,35 @@
+name: Build Vocal Remover APK
+on:
+  push:
+    paths: ['מסיר קולות - אנדרואיד/**', '.github/workflows/build-vocal-remover-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Build
+        run: |
+          cp -r "מסיר קולות - אנדרואיד" /tmp/vr
+          cd /tmp/vr
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          gradle --no-daemon assembleRelease
+          ls -la app/build/outputs/apk/release/
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: /tmp/vr/app/build/outputs/apk/release/*.apk }
+      - name: Save the APK to the repo
+        run: |
+          mkdir -p downloads/programs
+          cp /tmp/vr/app/build/outputs/apk/release/app-release.apk downloads/programs/Vocal-Remover-Android.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/programs/Vocal-Remover-Android.apk
+          git commit -m "Built Vocal Remover APK [skip ci]" || exit 0
+          git pull --rebase
+          git push
