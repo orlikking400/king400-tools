@@ -29,7 +29,7 @@ jobs:
           cp /tmp/vr/app/build/outputs/apk/release/app-release.apk downloads/programs/Vocal-Remover-Android.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add downloads/programs/Vocal-Remover-Android.apk
+          git add -f downloads/programs/Vocal-Remover-Android.apk
           git commit -m "Built Vocal Remover APK [skip ci]" || exit 0
           git pull --rebase
           git push
