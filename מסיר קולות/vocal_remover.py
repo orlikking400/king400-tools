@@ -695,9 +695,11 @@ def fmt_of(a):
 
 _ENGINE = [None]
 def engine_ok():
-    if _ENGINE[0] is None:
+    # לא שומרים "לא מותקן", כדי שאחרי ההתקנה זה יעבוד בלי לסגור את התוכנה
+    if not _ENGINE[0]:
         try:
-            import importlib.util
+            import importlib, importlib.util
+            importlib.invalidate_caches()
             _ENGINE[0] = importlib.util.find_spec('audio_separator') is not None
         except Exception:
             _ENGINE[0] = False
