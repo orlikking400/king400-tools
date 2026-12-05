@@ -1,0 +1,5 @@
+# Programs that will NOT be closed - one name per line (without .exe).
+# To close one of them too, delete its line or put # before it.
+Claude
+DoubleClickFix
+pythonw
