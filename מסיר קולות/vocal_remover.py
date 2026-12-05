@@ -18,6 +18,7 @@ for d in (WORK, MODELS, OUT):
     d.mkdir(parents=True, exist_ok=True)
 
 PORT = 8765
+VERSION = '1.2'
 NOWIN = 0x08000000 if os.name == 'nt' else 0
 AUDIO_EXT = {'.mp3', '.wav', '.flac', '.m4a', '.ogg', '.aac', '.wma', '.opus', '.mp4', '.mkv', '.webm', '.aiff', '.aif'}
 
@@ -612,7 +613,7 @@ class H(BaseHTTPRequestHandler):
             self.send_json({k: j.get(k) for k in ('id', 'state', 'log', 'out', 'error', 'result', 'progress', 'phase')} | {'elapsed': el})
         elif u.path == '/api/info':
             self.send_json({'device': device_name(), 'ffmpeg': ffmpeg_ok(), 'out': str(OUT), 'engine': engine_ok(),
-                            'remote': not self.local(), 'lan': [f'{i}:{PORT}' for i in lan_ips()], 'app': 'king400-vocal-remover'})
+                            'remote': not self.local(), 'version': VERSION, 'lan': [f'{i}:{PORT}' for i in lan_ips()], 'app': 'king400-vocal-remover'})
         else:
             self.send_json({'error': 'לא נמצא'}, 404)
 
@@ -805,9 +806,32 @@ def main():
     try:
         srv = ThreadingHTTPServer(('0.0.0.0', PORT), H)
     except OSError:
-        # כבר פתוח - רק נפתח חלון
-        open_window(url)
-        return
+        # כבר פתוח. אם זו גרסה ישנה (או בלי המנוע) - סוגרים אותה ופותחים מחדש
+        import urllib.request
+        old = None
+        try:
+            with urllib.request.urlopen(f'http://127.0.0.1:{PORT}/api/info', timeout=3) as r:
+                old = json.loads(r.read().decode('utf-8'))
+        except Exception:
+            pass
+        if old and old.get('version') == VERSION and old.get('engine'):
+            open_window(url)
+            return
+        try:
+            urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{PORT}/api/quit', data=b'{}', method='POST'), timeout=3)
+        except Exception:
+            pass
+        srv = None
+        for _ in range(20):
+            time.sleep(0.5)
+            try:
+                srv = ThreadingHTTPServer(('0.0.0.0', PORT), H)
+                break
+            except OSError:
+                pass
+        if srv is None:
+            open_window(url)
+            return
     if files:
         url += '#open=' + urllib.parse.quote(allow(files[0]))
     if '--stay' not in sys.argv:
