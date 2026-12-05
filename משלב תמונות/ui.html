@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>משלב תמונות · King400</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&family=Heebo:wght@400;800&family=Secular+One&family=Suez+One&family=Varela+Round&family=Karantina:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0d1a;--p:#171427;--c:#1f1b35;--line:#332c55;--t:#f1efff;--m:#a59fc7;--a:#8b5cf6;--grad:linear-gradient(135deg,#06b6d4,#8b5cf6,#ec4899)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",Rubik,Arial,sans-serif;background:var(--bg);color:var(--t);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--p);border-bottom:1px solid var(--line)}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-size:20px}
+header h1{font-size:18px}header small{color:var(--m);font-size:12px;display:block}
+.sp{flex:1}
+.btn{background:var(--c);border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-size:14px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.btn:hover{border-color:#5b4f93}
+.btn.pri{background:var(--grad);border:0;font-weight:700}
+.btn:disabled{opacity:.4;pointer-events:none}
+.main{flex:1;display:flex;min-height:0}
+aside{width:300px;background:var(--p);border-left:1px solid var(--line);overflow:auto;padding:12px}
+.sec{background:var(--c);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.sec h3{font-size:14px;margin-bottom:9px;display:flex;gap:6px;align-items:center}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw{width:34px;height:34px;border-radius:9px;border:2px solid transparent;cursor:pointer}
+.sw.on,.sw:hover{border-color:#fff}
+.emojis{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-height:190px;overflow:auto}
+.emojis button{font-size:22px;padding:3px;border-radius:7px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji"}
+.emojis button:hover{background:#ffffff14}
+input[type=text],select{width:100%;background:#120f22;border:1px solid var(--line);border-radius:9px;padding:8px 10px;color:var(--t);font:inherit}
+input[type=color]{width:38px;height:34px;border:0;background:none;padding:0}
+label.ck{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--m)}
+.stage{flex:1;display:grid;place-items:center;position:relative;min-width:0;background:radial-gradient(800px 400px at 50% 0%,#8b5cf622,transparent)}
+.wrap{box-shadow:0 20px 60px #0008;border-radius:4px;overflow:hidden;background-image:linear-gradient(45deg,#2a2640 25%,transparent 25%),linear-gradient(-45deg,#2a2640 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2a2640 75%),linear-gradient(-45deg,transparent 75%,#2a2640 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;background-color:#1c1930}
+.empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.empty div{text-align:center;background:#0f0d1acc;border:2px dashed #5b4f93;border-radius:22px;padding:34px 40px;pointer-events:auto}
+.empty b{font-size:24px;display:block;margin:10px 0 6px}
+.empty span{color:var(--m)}
+.drop{position:fixed;inset:0;background:#8b5cf633;border:4px dashed #b9a6ff;display:none;place-items:center;font-size:34px;font-weight:800;z-index:50;pointer-events:none}
+.drop.on{display:grid}
+.jobs{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.job{background:#1f1b35ee;border:1px solid var(--line);border-radius:30px;padding:7px 14px;font-size:13px;display:flex;gap:8px;align-items:center}
+.spin{width:14px;height:14px;border:2px solid #fff4;border-top-color:#fff;border-radius:50%;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.selbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:none;gap:6px;background:#1f1b35ee;border:1px solid var(--line);border-radius:12px;padding:6px}
+.selbar.on{display:flex}
+.selbar button{padding:6px 10px;border-radius:8px;font-size:13px}
+.selbar button:hover{background:#ffffff14}
+.toast{position:fixed;bottom:20px;right:50%;transform:translateX(50%) translateY(120px);background:#2b2450;border:1px solid #4b3f86;padding:12px 20px;border-radius:12px;transition:.3s;z-index:60}
+.toast.on{transform:translateX(50%)}
+.status{font-size:12px;color:var(--m)}
+.hint{font-size:12px;color:var(--m);margin-top:6px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🖼️</div>
+  <div><h1>משלב תמונות</h1><small id="st" class="status">טוען…</small></div>
+  <div class="sp"></div>
+  <select id="size" style="width:auto">
+    <option value="1080x1080">⬜ ריבוע (פוסט)</option>
+    <option value="1080x1920">📱 סטורי / וואטסאפ סטטוס</option>
+    <option value="1920x1080">🖥️ רחב</option>
+  </select>
+  <button class="btn" id="add">➕ הוסף תמונות</button>
+  <button class="btn" id="arrange">↔ סדר את האנשים</button>
+  <button class="btn" id="clear">🗑 התחל מחדש</button>
+  <button class="btn" id="dljpg">💾 JPG (לוואטסאפ)</button>
+  <button class="btn pri" id="dlpng">💾 שמור PNG</button>
+</header>
+<div class="main">
+  <aside>
+    <div class="sec">
+      <h3>👥 תמונות</h3>
+      <label class="ck"><input type="checkbox" id="rm" checked> להסיר רקע אוטומטית</label>
+      <div class="hint">גוררים תמונות לחלון (כמה ביחד). כל אדם נחתך ומתווסף לשורה.</div>
+    </div>
+    <div class="sec">
+      <h3>🎨 רקע</h3>
+      <div class="row" id="bgs"></div>
+      <div class="row" style="margin-top:8px"><input type="color" id="bgcol" value="#ffffff"><button class="btn" id="bgimg">🏞 תמונה כרקע</button><button class="btn" id="bgnone">◻ שקוף</button></div>
+    </div>
+    <div class="sec">
+      <h3>✍️ טקסט</h3>
+      <input type="text" id="txt" placeholder="כותבים כאן… (למשל: החבר'ה הכי טובים!)">
+      <div class="row" style="margin-top:7px">
+        <select id="font" style="flex:1">
+          <option value="Rubik">Rubik</option><option value="Secular One">Secular One</option><option value="Suez One">Suez One</option>
+          <option value="Heebo">Heebo</option><option value="Varela Round">Varela Round</option><option value="Karantina">Karantina</option><option value="Segoe UI">Segoe UI</option>
+        </select>
+        <input type="color" id="tcol" value="#ffffff">
+      </div>
+      <div class="row" style="margin-top:7px"><label class="ck"><input type="checkbox" id="stroke" checked> מסגרת</label><label class="ck"><input type="checkbox" id="shadow" checked> צל</label><span class="sp"></span><button class="btn pri" id="addtxt">הוסף</button></div>
+    </div>
+    <div class="sec">
+      <h3>😂 סמיילים</h3>
+      <div class="emojis" id="emojis"></div>
+    </div>
+    <div class="hint">💡 לוחצים על משהו כדי להזיז, להגדיל ולסובב. <b>Delete</b> מוחק. לחיצה כפולה על טקסט כדי לערוך אותו.</div>
+  </aside>
+  <div class="stage" id="stage">
+    <div class="wrap" id="wrap"><canvas id="c"></canvas></div>
+    <div class="empty" id="empty"><div><div style="font-size:54px">📥</div><b>גוררים לכאן תמונות של אנשים</b><span>אפשר כמה ביחד · או "➕ הוסף תמונות"</span></div></div>
+    <div class="selbar" id="selbar">
+      <button data-a="front">⬆ קדימה</button><button data-a="back">⬇ אחורה</button><button data-a="flip">↔ היפוך</button><button data-a="dup">⧉ שכפול</button><button data-a="del">🗑 מחיקה</button>
+    </div>
+    <div class="jobs" id="jobs"></div>
+  </div>
+</div>
+<div class="drop" id="drop">📥 שחרר כאן</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fin" accept="image/*" multiple hidden>
+<input type="file" id="fbg" accept="image/*" hidden>
+<script src="/fabric.js"></script>
+<script>
+const $=q=>document.querySelector(q);
+const EMO='😂🤣😎🥳😍🤩😜🤪😇🥰😘😱🤯🙈🔥❤️💯👑🎉🎂🎈✨⭐🌈☀️🌴🍕🍻⚽🏆💪👍👊🙌👏✌️🤘🫶💃🕺🐐🦁🐶😺👀💀🤡👻🤖👽💩🍀🎁💸🚀🎶';
+const BGS=[['#ffd6e7','#c7e8ff'],['#a1c4fd','#c2e9fb'],['#f6d365','#fda085'],['#84fab0','#8fd3f4'],['#fbc2eb','#a6c1ee'],['#30cfd0','#330867'],['#0f2027','#2c5364'],['#ff9a9e','#fecfef'],['#f093fb','#f5576c'],['#43e97b','#38f9d7']];
+let W=1080,H=1080,Z=1;
+const canvas=new fabric.Canvas('c',{preserveObjectStacking:true,selectionColor:'#8b5cf633',selectionBorderColor:'#b9a6ff'});
+fabric.InteractiveFabricObject.ownDefaults.cornerColor='#8b5cf6';
+fabric.InteractiveFabricObject.ownDefaults.cornerStyle='circle';
+fabric.InteractiveFabricObject.ownDefaults.transparentCorners=false;
+fabric.InteractiveFabricObject.ownDefaults.borderColor='#b9a6ff';
+fabric.InteractiveFabricObject.ownDefaults.cornerSize=14;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3200)}
+function fit(){
+  const st=$('#stage'),mw=st.clientWidth-40,mh=st.clientHeight-40;
+  Z=Math.min(mw/W,mh/H,1);
+  canvas.setDimensions({width:Math.round(W*Z),height:Math.round(H*Z)});
+  canvas.setZoom(Z);canvas.requestRenderAll();
+}
+function people(){return canvas.getObjects().filter(o=>o.kind==='person')}
+function updEmpty(){$('#empty').style.display=canvas.getObjects().length?'none':'grid'}
+
+/* ---------- רקע */
+let bgSel=0;
+function setGrad(i){
+  bgSel=i;const [a,b]=BGS[i];
+  canvas.backgroundImage=null;
+  canvas.backgroundColor=new fabric.Gradient({type:'linear',gradientUnits:'pixels',coords:{x1:0,y1:0,x2:W*0.3,y2:H},colorStops:[{offset:0,color:a},{offset:1,color:b}]});
+  document.querySelectorAll('#bgs .sw').forEach((s,j)=>s.classList.toggle('on',j==i));
+  canvas.requestRenderAll();
+}
+BGS.forEach(([a,b],i)=>{const s=document.createElement('div');s.className='sw';s.style.background=`linear-gradient(135deg,${a},${b})`;s.onclick=()=>setGrad(i);$('#bgs').appendChild(s)});
+$('#bgcol').oninput=e=>{canvas.backgroundImage=null;canvas.backgroundColor=e.target.value;document.querySelectorAll('#bgs .sw').forEach(s=>s.classList.remove('on'));canvas.requestRenderAll()};
+$('#bgnone').onclick=()=>{canvas.backgroundImage=null;canvas.backgroundColor='';canvas.requestRenderAll();toast('רקע שקוף (נשמר רק ב-PNG)')};
+$('#bgimg').onclick=()=>$('#fbg').click();
+$('#fbg').onchange=async e=>{const f=e.target.files[0];if(!f)return;await setBgImage(f);e.target.value=''};
+async function setBgImage(file){
+  const url=URL.createObjectURL(file);const img=await fabric.FabricImage.fromURL(url);
+  const s=Math.max(W/img.width,H/img.height);
+  img.set({scaleX:s,scaleY:s,originX:'center',originY:'center',left:W/2,top:H/2});
+  canvas.backgroundImage=img;canvas.requestRenderAll();
+}
+
+/* ---------- אנשים */
+function arrange(){
+  const ps=people();if(!ps.length)return;
+  const target=H*(W>H?0.78:H>W?0.55:0.68);
+  ps.forEach(p=>{const s=target/p.height;p.set({scaleX:(p.flipX?1:1)*s,scaleY:s})});
+  const overlap=0.12;
+  let total=ps.reduce((t,p)=>t+p.getScaledWidth(),0)-ps.slice(1).reduce((t,p)=>t+p.getScaledWidth()*overlap,0);
+  let k=Math.min(1,(W*0.94)/total);
+  if(k<1){ps.forEach(p=>p.set({scaleX:p.scaleX*k,scaleY:p.scaleY*k}));total*=k}
+  let x=(W-total)/2;
+  // הכי גבוה באמצע, אחרים בצדדים
+  ps.forEach((p,i)=>{const w=p.getScaledWidth();p.set({originX:'left',originY:'bottom',left:x,top:H+2});x+=w*(1-overlap);p.setCoords()});
+  canvas.requestRenderAll();
+}
+async function addFiles(files){
+  files=[...files].filter(f=>f.type.startsWith('image/'));
+  if(!files.length)return;
+  updEmpty();$('#empty').style.display='none';
+  const remove=$('#rm').checked;
+  await Promise.all(files.map(async f=>{
+    const chip=document.createElement('div');chip.className='job';chip.innerHTML=`<div class="spin"></div><span>${remove?'חותך':'מוסיף'}: ${f.name.slice(0,22)}</span>`;$('#jobs').appendChild(chip);
+    try{
+      let url;
+      if(remove){
+        const r=await fetch('/api/cutout',{method:'POST',body:f});
+        if(!r.ok)throw new Error((await r.json()).error||'שגיאה');
+        url=URL.createObjectURL(await r.blob());
+      }else url=URL.createObjectURL(f);
+      const img=await fabric.FabricImage.fromURL(url);
+      img.kind='person';canvas.add(img);
+    }catch(e){toast('לא הצלחתי: '+f.name+' · '+e.message)}
+    chip.remove();
+  }));
+  arrange();updEmpty();
+}
+$('#add').onclick=()=>$('#fin').click();
+$('#fin').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('#arrange').onclick=arrange;
+$('#clear').onclick=()=>{if(!canvas.getObjects().length||confirm('למחוק הכול ולהתחיל מחדש?')){canvas.remove(...canvas.getObjects());updEmpty()}};
+
+/* גרירה */
+let dc=0;
+addEventListener('dragenter',e=>{e.preventDefault();dc++;$('#drop').classList.add('on')});
+addEventListener('dragleave',e=>{dc--;if(dc<=0){dc=0;$('#drop').classList.remove('on')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').classList.remove('on');addFiles(e.dataTransfer.files)});
+/* הדבקה מהלוח */
+addEventListener('paste',e=>{const fs=[...e.clipboardData.files];if(fs.length)addFiles(fs)});
+
+/* ---------- טקסט */
+async function addText(){
+  const t=$('#txt').value.trim()||'כותבים כאן';
+  const font=$('#font').value;
+  try{await document.fonts.load(`700 96px "${font}"`)}catch(e){}
+  const tb=new fabric.Textbox(t,{left:W/2,top:H*0.06,originX:'center',width:W*0.86,textAlign:'center',direction:'rtl',
+    fontFamily:font,fontWeight:700,fontSize:Math.round(Math.min(W,H)*0.09),fill:$('#tcol').value,
+    stroke:$('#stroke').checked?'#1d1830':null,strokeWidth:$('#stroke').checked?Math.round(Math.min(W,H)*0.008):0,paintFirst:'stroke',
+    shadow:$('#shadow').checked?new fabric.Shadow({color:'rgba(0,0,0,.45)',blur:14,offsetX:4,offsetY:5}):null});
+  tb.kind='text';canvas.add(tb);canvas.setActiveObject(tb);canvas.requestRenderAll();updEmpty();
+}
+$('#addtxt').onclick=addText;
+$('#txt').onkeydown=e=>{if(e.key==='Enter')addText()};
+function applyToText(fn){const o=canvas.getActiveObject();if(o&&o.kind==='text'){fn(o);canvas.requestRenderAll()}}
+$('#font').onchange=async e=>{const f=e.target.value;try{await document.fonts.load(`700 96px "${f}"`)}catch(_){}applyToText(o=>o.set('fontFamily',f))};
+$('#tcol').oninput=e=>applyToText(o=>o.set('fill',e.target.value));
+$('#stroke').onchange=e=>applyToText(o=>o.set({stroke:e.target.checked?'#1d1830':null,strokeWidth:e.target.checked?Math.round(Math.min(W,H)*0.008):0}));
+$('#shadow').onchange=e=>applyToText(o=>o.set('shadow',e.target.checked?new fabric.Shadow({color:'rgba(0,0,0,.45)',blur:14,offsetX:4,offsetY:5}):null));
+
+/* ---------- סמיילים */
+[...new Intl.Segmenter('he',{granularity:'grapheme'}).segment(EMO)].map(s=>s.segment).forEach(em=>{
+  const b=document.createElement('button');b.textContent=em;b.onclick=()=>{
+    const t=new fabric.FabricText(em,{fontSize:Math.round(Math.min(W,H)*0.13),fontFamily:'"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif',
+      left:W/2+(Math.random()-.5)*W*0.4,top:H*0.3+(Math.random()-.5)*H*0.2,originX:'center',originY:'center'});
+    t.kind='emoji';canvas.add(t);canvas.setActiveObject(t);canvas.requestRenderAll();updEmpty();
+  };$('#emojis').appendChild(b);
+});
+
+/* ---------- בחירה */
+canvas.on('selection:created',()=>$('#selbar').classList.add('on'));
+canvas.on('selection:updated',()=>$('#selbar').classList.add('on'));
+canvas.on('selection:cleared',()=>$('#selbar').classList.remove('on'));
+document.querySelectorAll('#selbar button').forEach(b=>b.onclick=async()=>{
+  const objs=canvas.getActiveObjects();if(!objs.length)return;
+  const a=b.dataset.a;
+  if(a==='del'){canvas.discardActiveObject();canvas.remove(...objs)}
+  else if(a==='flip')objs.forEach(o=>o.set('flipX',!o.flipX));
+  else if(a==='front')objs.forEach(o=>canvas.bringObjectForward(o));
+  else if(a==='back')objs.forEach(o=>canvas.sendObjectBackwards(o));
+  else if(a==='dup'){for(const o of objs){const c=await o.clone(['kind']);c.set({left:o.left+40,top:o.top+40});canvas.add(c)}}
+  canvas.requestRenderAll();updEmpty();
+});
+addEventListener('keydown',e=>{
+  const o=canvas.getActiveObject();
+  if((e.key==='Delete'||e.key==='Backspace')&&o&&!o.isEditing&&document.activeElement.tagName!=='INPUT'){canvas.discardActiveObject();canvas.remove(...(o.type==='activeselection'?o.getObjects():[o]));canvas.requestRenderAll();updEmpty()}
+});
+
+/* ---------- גודל */
+$('#size').onchange=e=>{
+  const [w,h]=e.target.value.split('x').map(Number);
+  const sx=w/W,sy=h/H;W=w;H=h;
+  if(canvas.backgroundColor instanceof fabric.Gradient)setGrad(bgSel);
+  if(canvas.backgroundImage){const img=canvas.backgroundImage;const s=Math.max(W/img.width,H/img.height);img.set({scaleX:s,scaleY:s,left:W/2,top:H/2})}
+  canvas.getObjects().filter(o=>o.kind!=='person').forEach(o=>{o.set({left:o.left*sx,top:o.top*sy});o.setCoords()});
+  canvas.getObjects().filter(o=>o.kind==='text').forEach(o=>o.set('width',W*0.86));
+  fit();arrange();
+};
+
+/* ---------- שמירה */
+async function save(fmt){
+  if(!canvas.getObjects().length)return toast('אין עדיין מה לשמור');
+  canvas.discardActiveObject();canvas.requestRenderAll();
+  const old=canvas.backgroundColor;
+  if(fmt==='jpeg'&&!old){canvas.backgroundColor='#ffffff'}
+  const url=canvas.toDataURL({format:fmt,quality:0.92,multiplier:1/Z});
+  canvas.backgroundColor=old;canvas.requestRenderAll();
+  const blob=await (await fetch(url)).blob();
+  const d=new Date(),stamp=`${d.getDate()}-${d.getMonth()+1} ${d.getHours()}-${String(d.getMinutes()).padStart(2,'0')}`;
+  const name=`תמונה משולבת ${stamp}.${fmt==='jpeg'?'jpg':'png'}`;
+  try{
+    const r=await (await fetch('/api/save?name='+encodeURIComponent(name),{method:'POST',body:blob})).json();
+    if(r.saved)toast('✅ נשמר: '+r.saved);else throw 0;
+  }catch(e){const a=document.createElement('a');a.href=url;a.download=name;a.click();toast('✅ ירד לתיקיית ההורדות')}
+}
+$('#dlpng').onclick=()=>save('png');
+$('#dljpg').onclick=()=>save('jpeg');
+
+/* ---------- התחלה */
+addEventListener('resize',fit);
+setGrad(0);fit();updEmpty();
+async function info(){
+  try{const r=await (await fetch('/api/info')).json();
+    $('#st').textContent=r.model==='ready'?'✅ מוכן · גררו תמונות לחלון':r.model==='error'?'⚠ בעיה במודל: '+r.error:'⏳ מכין את הסרת הרקע (בפעם הראשונה יורד מודל 180MB)…';
+    if(r.model==='loading')setTimeout(info,2000);
+  }catch(e){$('#st').textContent='⚠ השרת לא עונה'}
+}
+info();
+setInterval(()=>fetch('/api/ping').catch(()=>{}),20000);fetch('/api/ping').catch(()=>{});
+</script>
+</body>
+</html>
