@@ -75,6 +75,7 @@
 |---|---|---|
 | [מחסן King - אנדרואיד](%D7%9E%D7%97%D7%A1%D7%9F%20King%20-%20%D7%90%D7%A0%D7%93%D7%A8%D7%95%D7%90%D7%99%D7%93/) | מנהל סיסמאות ורישיונות לטלפון, מוצפן ונשמר רק במכשיר | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/king-vault-android.zip) |
 | [מטשטש - אנדרואיד](%D7%9E%D7%98%D7%A9%D7%98%D7%A9%20-%20%D7%90%D7%A0%D7%93%D7%A8%D7%95%D7%90%D7%99%D7%93/) | טשטוש פנים ופרטים אישיים בתמונה לפני שליחה | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/blur-android.zip) |
+| [מד שינה - אנדרואיד](%D7%9E%D7%93%20%D7%A9%D7%99%D7%A0%D7%94%20-%20%D7%90%D7%A0%D7%93%D7%A8%D7%95%D7%90%D7%99%D7%93/) | לוחצים לפני השינה ובבוקר, ומקבלים כמה ישנת | [⬇️ APK](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Sleep-Timer-Android.apk) |
 | [King ל-Edge - תוסף](King%20%D7%9C-Edge%20-%20%D7%AA%D7%95%D7%A1%D7%A3/) | מילוי סיסמאות ב-Edge מתוך הגיבוי של מחסן King | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/king-edge-extension.zip) |
 
 ## ⬇️ תוכנות מוכנות להורדה
@@ -102,6 +103,7 @@
 | סידור תוכנות | מסדר קובצי התקנה לתיקיות לפי סוג | [⬇️ Organize-Programs.exe](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Organize-Programs.exe) (2MB) |
 | מחסן King (אנדרואיד) | מנהל הסיסמאות לטלפון | [⬇️ King-Vault-Android.apk](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/King-Vault-Android.apk) (28KB) |
 | מטשטש (אנדרואיד) | טשטוש פרטים בתמונות | [⬇️ Blur-Android.apk](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Blur-Android.apk) (19KB) |
+| מד שינה (אנדרואיד) | מודד כמה ישנת: לחיצה לפני השינה ולחיצה בבוקר | [⬇️ Sleep-Timer-Android.apk](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Sleep-Timer-Android.apk) |
 
 כל התוכנות נמצאות גם בתיקייה [downloads/programs](downloads/programs).
 
