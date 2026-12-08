@@ -10,6 +10,9 @@ if errorlevel 1 (
   exit /b
 )
 echo ✓ Python מותקן
+echo מתקין רכיב הצפנה בשביל הורדות מ-MEGA...
+python -m pip install --user --quiet --disable-pip-version-check cryptography
+if errorlevel 1 (echo ⚠ ההתקנה של רכיב ההצפנה נכשלה - הורדות רגילות יעבדו, MEGA לא.) else (echo ✓ רכיב ההצפנה מותקן)
 echo.
 echo עכשיו מתקינים את התוסף ל-Edge:
 echo   1. נפתח edge://extensions - מדליקים Developer mode
