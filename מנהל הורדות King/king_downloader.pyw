@@ -16,7 +16,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from email.message import Message
 
 APP = "king-downloader"
-VERSION = "1.4"
+VERSION = "1.5"
 PORT = 9614
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "KingDownloader")
@@ -32,6 +32,7 @@ DEFAULT_SETTINGS = {
     "connections": 8,
     "parallel": 3,
     "startup": False,
+    "clipboard": True,
 }
 
 lock = threading.RLock()
@@ -788,6 +789,84 @@ def saver_loop():
             pass
 
 
+# ---------------------------------------------------------------- לוח ההעתקה
+# מעתיקים קישור MEGA בכל מקום (כפתור "העתק קישור" באתר, הודעה, פורום) וההורדה מתחילה לבד.
+MEGA_FIND = re.compile(r"https?://(?:www\.)?mega(?:\.co)?\.nz/(?:file/[\w-]{8,}#[\w-]{40,}|#![\w-]{8,}![\w-]{40,})")
+clip_events = []          # [{"t", "name"}] להודעה בחלון
+
+
+def handle_clipboard_text(text, seen):
+    """מוסיף הורדה לכל קישור MEGA חדש בטקסט. קישור שכבר ברשימה (גם אם הושלם) לא יורד שוב."""
+    added = []
+    if not text or len(text) > 50000:
+        return added
+    for url in dict.fromkeys(MEGA_FIND.findall(text)):
+        if url in seen:
+            continue
+        seen.add(url)
+        with lock:
+            exists = any(d.url == url and d.status != "canceled" for d in downloads.values())
+        if exists:
+            continue
+        try:
+            d = add_download({"url": url})
+            added.append(d)
+            clip_events.append({"t": time.time(), "id": d.id})
+            del clip_events[:-20]
+        except Exception:
+            pass
+    return added
+
+
+def clipboard_loop():
+    if os.name != "nt":
+        return
+    import ctypes
+    from ctypes import wintypes
+    u32 = ctypes.WinDLL("user32", use_last_error=True)
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    u32.GetClipboardSequenceNumber.restype = wintypes.DWORD
+    u32.OpenClipboard.argtypes = [wintypes.HWND]
+    u32.GetClipboardData.argtypes = [wintypes.UINT]
+    u32.GetClipboardData.restype = wintypes.HANDLE
+    k32.GlobalLock.argtypes = [wintypes.HGLOBAL]
+    k32.GlobalLock.restype = ctypes.c_void_p
+    k32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
+    last = u32.GetClipboardSequenceNumber()      # מה שכבר היה בלוח לפני שהתוכנה עלתה - לא נוגעים
+    seen = set()
+    while not quit_event.wait(0.7):
+        if not settings.get("clipboard", True):
+            continue
+        seq = u32.GetClipboardSequenceNumber()
+        if seq == last:
+            continue
+        last = seq
+        text = None
+        for _ in range(5):
+            if u32.OpenClipboard(None):
+                break
+            time.sleep(0.05)
+        else:
+            continue
+        try:
+            h = u32.GetClipboardData(13)                 # CF_UNICODETEXT
+            if h:
+                ptr = k32.GlobalLock(h)
+                if ptr:
+                    try:
+                        text = ctypes.wstring_at(ptr)
+                    finally:
+                        k32.GlobalUnlock(h)
+        except Exception:
+            text = None
+        finally:
+            u32.CloseClipboard()
+        try:
+            handle_clipboard_text(text, seen)
+        except Exception:
+            pass
+
+
 def queue_loop():
     while not quit_event.wait(0.5):
         with lock:
@@ -944,7 +1023,7 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 items = sorted((d.view() for d in downloads.values()), key=lambda x: -x["added"])
             return self._send(200, {"settings": settings, "downloads": items,
-                                    "mega": mega_session.get("email")})
+                                    "mega": mega_session.get("email"), "clip": clip_events[-5:]})
         if path == "/api/mega":
             return self._send(200, {"account": mega_account_info()})
         self._send(404, {"error": "not found"})
@@ -969,13 +1048,15 @@ class Handler(BaseHTTPRequestHandler):
                 do_action(j.get("id"), j.get("action"))
                 return self._send(200, {"ok": True})
             if path == "/api/settings":
-                for k in ("folder", "connections", "parallel", "startup"):
+                for k in ("folder", "connections", "parallel", "startup", "clipboard"):
                     if k in j:
                         v = j[k]
                         if k == "connections":
                             v = max(1, min(32, int(v)))
                         if k == "parallel":
                             v = max(1, min(10, int(v)))
+                        if k == "clipboard":
+                            v = bool(v)
                         if k == "startup":
                             v = bool(v)
                             set_startup(v)
@@ -1078,6 +1159,7 @@ def main():
     server.daemon_threads = True
     threading.Thread(target=saver_loop, daemon=True).start()
     threading.Thread(target=queue_loop, daemon=True).start()
+    threading.Thread(target=clipboard_loop, daemon=True).start()
     if not background:
         threading.Timer(0.3, open_ui).start()
     try:

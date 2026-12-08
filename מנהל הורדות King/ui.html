@@ -85,7 +85,9 @@ dialog h2{margin:0 0 14px;font-size:17px}
     <small>יותר חיבורים = הורדה מהירה יותר. יש שרתים שחוסמים מעל 8–16.</small></div>
   <div class="f"><label>הורדות במקביל: <span id="vpar"></span></label>
     <input type="range" id="spar" min="1" max="10"></div>
-  <div class="f"><label><input type="checkbox" id="sstart"> להפעיל עם Windows (ברקע, בשביל התוסף)</label></div>
+  <div class="f"><label><input type="checkbox" id="sclip"> להוריד אוטומטית קישורי MEGA שמעתיקים</label>
+    <small>מעתיקים קישור MEGA מכל מקום (Ctrl+C או "העתק קישור" באתר) וההורדה מתחילה לבד. קישור שכבר ירד לא יורד שוב.</small></div>
+  <div class="f"><label><input type="checkbox" id="sstart"> להפעיל עם Windows (ברקע, בשביל התוסף והלוח)</label></div>
   <div class="f mega"><label>חשבון MEGA</label>
     <div id="mstat" class="mstat">לא מחובר. ההורדות מ-MEGA ייספרו במכסה של משתמש חינמי.</div>
     <div id="mform">
@@ -160,9 +162,19 @@ function render() {
   }).join('');
 }
 
+const seenClip = new Set(); let clipReady = false;
 async function refresh() {
   if (busy) return;
-  try { state = await api('state'); render(); }
+  try {
+    state = await api('state'); render();
+    for (const c of state.clip || []) {
+      if (seenClip.has(c.id)) continue; seenClip.add(c.id);
+      if (!clipReady) continue;
+      const d = state.downloads.find(x => x.id === c.id);
+      toast('📋 נוסף מהלוח: ' + (d && d.name ? d.name : 'קישור MEGA'));
+    }
+    clipReady = true;
+  }
   catch { $('#list').innerHTML = '<div class="empty"><b>מנהל ההורדות סגור</b>פתחו אותו שוב מהקיצור.</div>'; }
 }
 
@@ -211,13 +223,13 @@ $('#mlogin').onclick = async () => {
 };
 $('#mlogout').onclick = async () => { await api('mega_logout', {}); toast('התנתקת מ-MEGA'); megaShow(); };
 $('#bset').onclick = () => { megaShow();
-  const s = state.settings; $('#sfolder').value = s.folder; $('#sconn').value = s.connections; $('#spar').value = s.parallel; $('#sstart').checked = !!s.startup; sync(); $('#dset').showModal();
+  const s = state.settings; $('#sfolder').value = s.folder; $('#sconn').value = s.connections; $('#spar').value = s.parallel; $('#sstart').checked = !!s.startup; $('#sclip').checked = s.clipboard !== false; sync(); $('#dset').showModal();
 };
 $('#sconn').oninput = $('#spar').oninput = sync;
 $('#bpick').onclick = async () => { try { const r = await api('pickfolder', {folder: $('#sfolder').value}); if (r.folder) $('#sfolder').value = r.folder; } catch (e) { toast(e.message); } };
 $('#bcancel').onclick = () => $('#dset').close();
 $('#bsave').onclick = async () => {
-  try { await api('settings', {folder: $('#sfolder').value.trim(), connections: +$('#sconn').value, parallel: +$('#spar').value, startup: $('#sstart').checked}); $('#dset').close(); toast('נשמר'); refresh(); }
+  try { await api('settings', {folder: $('#sfolder').value.trim(), connections: +$('#sconn').value, parallel: +$('#spar').value, startup: $('#sstart').checked, clipboard: $('#sclip').checked}); $('#dset').close(); toast('נשמר'); refresh(); }
   catch (e) { toast(e.message); }
 };
 $('#bquit').onclick = async () => { if (!confirm('לסגור את מנהל ההורדות? הורדות פעילות ימשיכו בפעם הבאה שתפתחו אותו.')) return; try { await api('quit', {}); } catch {} window.close(); };
