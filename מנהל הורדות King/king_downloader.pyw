@@ -16,7 +16,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from email.message import Message
 
 APP = "king-downloader"
-VERSION = "1.2"
+VERSION = "1.3"
 PORT = 9614
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "KingDownloader")
@@ -186,18 +186,199 @@ MEGA_ERRORS = {-2: "בקשה לא תקינה ל-MEGA.", -9: "הקובץ לא נ�
                -18: "MEGA לא זמינים כרגע. נסו שוב עוד כמה דקות."}
 
 
-def mega_api(handle):
-    body = json.dumps([{"a": "g", "g": 1, "ssl": 0, "p": handle}]).encode()
-    req = urllib.request.Request(f"{MEGA_API}?id={int(time.time())}", data=body,
+_mega_seq = [int(time.time())]
+
+
+def mega_call(cmd, errors=None, use_session=True):
+    """פקודה אחת ל-API של MEGA. כשמחוברים לחשבון, הבקשה נשלחת עם הסשן (מכסת הורדה של החשבון)."""
+    _mega_seq[0] += 1
+    url = f"{MEGA_API}?id={_mega_seq[0]}"
+    sid = mega_session.get("sid") if use_session else None
+    if sid:
+        url += "&sid=" + urllib.parse.quote(sid)
+    req = urllib.request.Request(url, data=json.dumps([cmd]).encode(),
                                  headers={"Content-Type": "application/json", "User-Agent": UA_DEFAULT})
     with urllib.request.urlopen(req, timeout=30) as r:
         res = json.loads(r.read())
+    if isinstance(res, int):            # שגיאה על כל הבקשה (למשל סשן שפג)
+        if res == -15 and sid:
+            mega_session.clear()
+            save_state()
+            raise MegaError("החיבור לחשבון MEGA פג. התחברו שוב בהגדרות.")
+        raise MegaError((errors or MEGA_ERRORS).get(res, f"שגיאה מ-MEGA ({res})."))
     res = res[0] if isinstance(res, list) else res
-    if isinstance(res, int):
-        raise MegaError(MEGA_ERRORS.get(res, f"שגיאה מ-MEGA ({res})."))
-    if res.get("e"):
-        raise MegaError(MEGA_ERRORS.get(res["e"], f"שגיאה מ-MEGA ({res['e']})."))
+    if isinstance(res, int) and res < 0:
+        raise MegaError((errors or MEGA_ERRORS).get(res, MEGA_ERRORS.get(res, f"שגיאה מ-MEGA ({res}).")))
+    if isinstance(res, dict) and isinstance(res.get("e"), int) and res["e"] < 0:
+        raise MegaError((errors or MEGA_ERRORS).get(res["e"], f"שגיאה מ-MEGA ({res['e']})."))
     return res
+
+
+def mega_api(handle):
+    return mega_call({"a": "g", "g": 1, "ssl": 0, "p": handle})
+
+
+# ---- התחברות לחשבון MEGA
+# הסיסמה לא נשמרת בשום מקום: משתמשים בה פעם אחת כדי לקבל סשן, ושומרים רק את הסשן (מוצפן ב-Windows).
+mega_session = {}          # {"sid", "email"} בזמן ריצה
+
+
+def _b64url_enc(b):
+    return base64.b64encode(b).decode().replace("+", "-").replace("/", "_").rstrip("=")
+
+
+def _aes_ecb(key, data, decrypt=False):
+    if _aes_backend() == "cryptography":
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+        c = Cipher(algorithms.AES(key), modes.ECB())
+        o = c.decryptor() if decrypt else c.encryptor()
+        return o.update(data) + o.finalize()
+    from Crypto.Cipher import AES
+    a = AES.new(key, AES.MODE_ECB)
+    return a.decrypt(data) if decrypt else a.encrypt(data)
+
+
+def _a32(b):
+    b += b"\0" * (-len(b) % 4)
+    return list(struct.unpack(f">{len(b) // 4}I", b))
+
+
+def _legacy_password_key(password):
+    """חשבונות MEGA ישנים (גרסה 1): 65536 סבבי AES על הסיסמה."""
+    arr = _a32(password.encode("utf-8"))
+    keys = []
+    for j in range(0, len(arr), 4):
+        k = arr[j:j + 4] + [0] * (4 - len(arr[j:j + 4]))
+        keys.append(struct.pack(">4I", *k))
+    if _aes_backend() == "cryptography":
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+        encs = [Cipher(algorithms.AES(k), modes.ECB()).encryptor() for k in keys]
+        fns = [e.update for e in encs]
+    else:
+        from Crypto.Cipher import AES
+        fns = [AES.new(k, AES.MODE_ECB).encrypt for k in keys]
+    pkey = struct.pack(">4I", 0x93C467E3, 0x7DB0C7A4, 0xD1BE3F81, 0x0152CB56)
+    for _ in range(0x10000):
+        for fn in fns:
+            pkey = fn(pkey)
+    return pkey
+
+
+def _legacy_user_hash(email, pkey):
+    s32 = _a32(email.encode("utf-8"))
+    h = [0, 0, 0, 0]
+    for i, v in enumerate(s32):
+        h[i % 4] ^= v
+    hb = struct.pack(">4I", *h)
+    for _ in range(0x4000):
+        hb = _aes_ecb(pkey, hb)
+    h = struct.unpack(">4I", hb)
+    return _b64url_enc(struct.pack(">2I", h[0], h[2]))
+
+
+def _mpis(b):
+    out, i = [], 0
+    while i + 2 <= len(b) and len(out) < 4:
+        bits = (b[i] << 8) | b[i + 1]
+        n = (bits + 7) // 8
+        out.append(int.from_bytes(b[i + 2:i + 2 + n], "big"))
+        i += 2 + n
+    return out
+
+
+LOGIN_ERRORS = {-9: "אימייל או סיסמה שגויים.", -16: "החשבון חסום.",
+                -26: "בחשבון מופעל אימות דו-שלבי: הקלידו גם את הקוד מאפליקציית האימות.",
+                -3: "MEGA עמוסים כרגע. נסו שוב עוד דקה.", -6: "יותר מדי ניסיונות. חכו כמה דקות ונסו שוב."}
+
+
+def mega_login(email, password, code=""):
+    if not _aes_backend():
+        raise MegaError("חסר רכיב הצפנה: הריצו פעם אחת את 'התקנה ראשונה.bat'.")
+    email = email.strip().lower()
+    pre = mega_call({"a": "us0", "user": email}, LOGIN_ERRORS, use_session=False)
+    if pre.get("v") == 2:
+        import hashlib
+        dk = hashlib.pbkdf2_hmac("sha512", password.encode("utf-8"), b64url(pre["s"]), 100000, 32)
+        pkey, uh = dk[:16], _b64url_enc(dk[16:32])
+    else:
+        pkey = _legacy_password_key(password)
+        uh = _legacy_user_hash(email, pkey)
+    cmd = {"a": "us", "user": email, "uh": uh}
+    if code.strip():
+        cmd["mfa"] = code.strip()
+    res = mega_call(cmd, LOGIN_ERRORS, use_session=False)
+    master = _aes_ecb(pkey, b64url(res["k"]), decrypt=True)
+    if res.get("csid"):
+        priv = _aes_ecb(master, b64url(res["privk"]), decrypt=True)
+        p, q, d, _u = _mpis(priv)
+        c = _mpis(b64url(res["csid"]))[0]
+        m = pow(c, d, p * q)
+        hx = "%x" % m
+        sid = _b64url_enc(bytes.fromhex(("0" if len(hx) % 2 else "") + hx)[:43])
+    elif res.get("tsid"):
+        t = b64url(res["tsid"])
+        if _aes_ecb(master, t[:16]) != t[-16:]:
+            raise MegaError("ההתחברות ל-MEGA נכשלה (אימות הסשן).")
+        sid = res["tsid"]
+    else:
+        raise MegaError("ההתחברות ל-MEGA נכשלה.")
+    mega_session.clear()
+    mega_session.update({"sid": sid, "email": email})
+    save_state()
+    return mega_account_info()
+
+
+def mega_account_info():
+    if not mega_session.get("sid"):
+        return None
+    info = {"email": mega_session.get("email")}
+    try:
+        q = mega_call({"a": "uq", "xfer": 1, "pro": 1})
+        lvl = int(q.get("utype") or 0)
+        info["plan"] = {0: "חינמי", 1: "Pro I", 2: "Pro II", 3: "Pro III", 4: "Pro Lite"}.get(lvl, f"Pro ({lvl})")
+        if q.get("mxfer"):
+            info["quota_left"] = max(0, int(q["mxfer"]) - int(q.get("caxfer") or 0))
+            info["quota_total"] = int(q["mxfer"])
+    except Exception as e:
+        info["warn"] = friendly_error(e)
+    return info
+
+
+def protect(text):
+    """הצפנה עם DPAPI של Windows: רק המשתמש הזה במחשב הזה יכול לפענח."""
+    if os.name != "nt" or not text:
+        return text
+    import ctypes
+    from ctypes import wintypes
+
+    class BLOB(ctypes.Structure):
+        _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+    data = text.encode()
+    buf = ctypes.create_string_buffer(data, len(data))
+    inp, out = BLOB(len(data), buf), BLOB()
+    if not ctypes.windll.crypt32.CryptProtectData(ctypes.byref(inp), None, None, None, None, 0, ctypes.byref(out)):
+        return None
+    enc = ctypes.string_at(out.pbData, out.cbData)
+    ctypes.windll.kernel32.LocalFree(out.pbData)
+    return "dpapi:" + base64.b64encode(enc).decode()
+
+
+def unprotect(text):
+    if not text or not text.startswith("dpapi:"):
+        return text
+    import ctypes
+    from ctypes import wintypes
+
+    class BLOB(ctypes.Structure):
+        _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+    data = base64.b64decode(text[6:])
+    buf = ctypes.create_string_buffer(data, len(data))
+    inp, out = BLOB(len(data), buf), BLOB()
+    if not ctypes.windll.crypt32.CryptUnprotectData(ctypes.byref(inp), None, None, None, None, 0, ctypes.byref(out)):
+        return None
+    dec = ctypes.string_at(out.pbData, out.cbData)
+    ctypes.windll.kernel32.LocalFree(out.pbData)
+    return dec.decode()
 
 
 def mega_name(key, at):
@@ -566,6 +747,8 @@ def friendly_error(e):
 def save_state():
     with lock:
         data = {"settings": settings, "downloads": [d.to_json() for d in downloads.values()]}
+        if mega_session.get("sid"):
+            data["mega"] = {"email": mega_session.get("email"), "sid": protect(mega_session["sid"])}
     os.makedirs(DATA_DIR, exist_ok=True)
     tmp = STATE_FILE + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -580,6 +763,10 @@ def load_state():
     except Exception:
         return
     settings.update(data.get("settings") or {})
+    m = data.get("mega") or {}
+    sid = unprotect(m.get("sid"))
+    if sid:
+        mega_session.update({"sid": sid, "email": m.get("email")})
     for j in data.get("downloads") or []:
         try:
             d = Download.from_json(j)
@@ -752,7 +939,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/state":
             with lock:
                 items = sorted((d.view() for d in downloads.values()), key=lambda x: -x["added"])
-            return self._send(200, {"settings": settings, "downloads": items})
+            return self._send(200, {"settings": settings, "downloads": items,
+                                    "mega": mega_session.get("email")})
+        if path == "/api/mega":
+            return self._send(200, {"account": mega_account_info()})
         self._send(404, {"error": "not found"})
 
     def do_POST(self):
@@ -788,6 +978,14 @@ class Handler(BaseHTTPRequestHandler):
                         settings[k] = v
                 save_state()
                 return self._send(200, {"ok": True, "settings": settings})
+            if path == "/api/mega_login":
+                info = mega_login(j.get("email") or "", j.get("password") or "", j.get("code") or "")
+                j["password"] = None
+                return self._send(200, {"ok": True, "account": info})
+            if path == "/api/mega_logout":
+                mega_session.clear()
+                save_state()
+                return self._send(200, {"ok": True})
             if path == "/api/pickfolder":
                 return self._send(200, {"ok": True, "folder": pick_folder(j.get("folder") or settings["folder"])})
             if path == "/api/quit":

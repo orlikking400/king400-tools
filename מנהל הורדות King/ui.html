@@ -49,6 +49,9 @@ dialog h2{margin:0 0 14px;font-size:17px}
 .f .line{display:flex;gap:6px}
 .f input[type=range]{width:100%;accent-color:var(--acc)}
 .dlgbtns{display:flex;gap:8px;justify-content:flex-start;margin-top:6px}
+.mega input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;margin-bottom:6px;text-align:left}
+.mstat{padding:8px 10px;border-radius:8px;background:var(--bg);margin-bottom:8px;font-size:13px}
+.mstat.on{border:1px solid var(--acc)}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
 </style>
@@ -83,6 +86,17 @@ dialog h2{margin:0 0 14px;font-size:17px}
   <div class="f"><label>הורדות במקביל: <span id="vpar"></span></label>
     <input type="range" id="spar" min="1" max="10"></div>
   <div class="f"><label><input type="checkbox" id="sstart"> להפעיל עם Windows (ברקע, בשביל התוסף)</label></div>
+  <div class="f mega"><label>חשבון MEGA</label>
+    <div id="mstat" class="mstat">לא מחובר. ההורדות מ-MEGA ייספרו במכסה של משתמש חינמי.</div>
+    <div id="mform">
+      <input type="text" id="memail" placeholder="אימייל" autocomplete="username" dir="ltr">
+      <input type="password" id="mpass" placeholder="סיסמה" autocomplete="current-password" dir="ltr">
+      <input type="text" id="mcode" placeholder="קוד אימות דו-שלבי (רק אם יש)" inputmode="numeric" dir="ltr">
+      <button id="mlogin">התחברות ל-MEGA</button>
+      <small>הסיסמה נשלחת רק ל-MEGA ולא נשמרת. נשמר רק החיבור, מוצפן עם ההצפנה של Windows.</small>
+    </div>
+    <button id="mlogout" style="display:none">התנתקות</button>
+  </div>
   <div class="dlgbtns"><button class="pri" id="bsave">שמירה</button><button id="bcancel">ביטול</button></div>
 </dialog>
 <div id="toast"></div>
@@ -175,7 +189,28 @@ $('#tabs').addEventListener('click', e => {
 
 // הגדרות
 const sync = () => { $('#vconn').textContent = $('#sconn').value; $('#vpar').textContent = $('#spar').value; };
-$('#bset').onclick = () => {
+async function megaShow() {
+  const st = $('#mstat'); st.className = 'mstat'; st.textContent = 'בודק…';
+  try {
+    const {account: a} = await api('mega');
+    const on = !!a;
+    $('#mform').style.display = on ? 'none' : ''; $('#mlogout').style.display = on ? '' : 'none';
+    if (!on) { st.textContent = 'לא מחובר. ההורדות מ-MEGA ייספרו במכסה של משתמש חינמי.'; return; }
+    st.className = 'mstat on';
+    st.innerHTML = '✓ מחובר: <b dir="ltr">' + esc(a.email) + '</b>' + (a.plan ? ' · ' + esc(a.plan) : '') +
+      (a.quota_total ? ' · נשארו ' + size(a.quota_left) + ' מתוך ' + size(a.quota_total) : '') + (a.warn ? '<br>' + esc(a.warn) : '');
+  } catch (e) { st.textContent = e.message; }
+}
+$('#mlogin').onclick = async () => {
+  const b = $('#mlogin'); b.disabled = true; b.textContent = 'מתחבר…';
+  try {
+    await api('mega_login', {email: $('#memail').value, password: $('#mpass').value, code: $('#mcode').value});
+    toast('מחובר ל-MEGA');
+  } catch (e) { toast(e.message); }
+  $('#mpass').value = ''; $('#mcode').value = ''; b.disabled = false; b.textContent = 'התחברות ל-MEGA'; megaShow();
+};
+$('#mlogout').onclick = async () => { await api('mega_logout', {}); toast('התנתקת מ-MEGA'); megaShow(); };
+$('#bset').onclick = () => { megaShow();
   const s = state.settings; $('#sfolder').value = s.folder; $('#sconn').value = s.connections; $('#spar').value = s.parallel; $('#sstart').checked = !!s.startup; sync(); $('#dset').showModal();
 };
 $('#sconn').oninput = $('#spar').oninput = sync;
