@@ -187,6 +187,7 @@ $('#bsave').onclick = async () => {
 };
 $('#bquit').onclick = async () => { if (!confirm('לסגור את מנהל ההורדות? הורדות פעילות ימשיכו בפעם הבאה שתפתחו אותו.')) return; try { await api('quit', {}); } catch {} window.close(); };
 
+fetch('/api/ping').then(r => r.json()).then(j => { const v = document.createElement('small'); v.textContent = ' v' + j.v; v.style.cssText = 'color:var(--mut);font-weight:400;font-size:13px'; document.querySelector('header h1').appendChild(v); document.title += ' v' + j.v; }).catch(() => {});
 refresh(); setInterval(refresh, 700);
 </script>
 </body>

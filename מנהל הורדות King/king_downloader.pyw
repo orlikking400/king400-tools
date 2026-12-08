@@ -16,7 +16,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from email.message import Message
 
 APP = "king-downloader"
-VERSION = "1.0"
+VERSION = "1.1"
 PORT = 9614
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "KingDownloader")
@@ -802,20 +802,41 @@ def open_ui():
     webbrowser.open(url)
 
 
-def already_running():
+def running_version():
+    """הגרסה של מנהל ההורדות שכבר רץ, או None אם אף אחד לא רץ."""
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/ping", timeout=1.5) as r:
-            return json.loads(r.read()).get("app") == APP
+            j = json.loads(r.read())
+            return j.get("v") or "0" if j.get("app") == APP else None
     except Exception:
-        return False
+        return None
+
+
+def replace_old_instance():
+    """גרסה ישנה רצה ברקע: מבקשים ממנה להיסגר ומחכים שהפורט יתפנה."""
+    try:
+        req = urllib.request.Request(f"http://127.0.0.1:{PORT}/api/quit", data=b"{}",
+                                     headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=3).read()
+    except Exception:
+        pass
+    for _ in range(40):
+        time.sleep(0.25)
+        if running_version() is None:
+            time.sleep(0.5)
+            return True
+    return False
 
 
 def main():
     global server
     background = "--background" in sys.argv
-    if already_running():
+    v = running_version()
+    if v == VERSION:
         if not background:
             open_ui()
+        return
+    if v is not None and not replace_old_instance():
         return
     load_state()
     # הורדות שהיו באמצע כשהתוכנה נסגרה ממשיכות לבד
