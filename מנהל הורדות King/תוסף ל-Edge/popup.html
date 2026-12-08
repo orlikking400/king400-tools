@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+:root{color-scheme:light dark;--fg:#1c1d21;--mut:#6b6f7a;--line:#e3e5ea;--acc:#25a366;--bg:#fff}
+@media(prefers-color-scheme:dark){:root{--fg:#eceef2;--mut:#9aa0ab;--line:#2c2e35;--bg:#1c1d22}}
+body{margin:0;width:300px;padding:14px;font:13px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--fg);background:var(--bg)}
+h1{font-size:15px;margin:0 0 10px}
+.status{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:#aaa}.dot.on{background:var(--acc)}.dot.off{background:#dc2626}
+label{display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:8px}
+textarea{width:100%;box-sizing:border-box;height:62px;border:1px solid var(--line);border-radius:8px;padding:6px;font:12px monospace;direction:ltr;background:transparent;color:var(--fg)}
+small{color:var(--mut);display:block;margin:4px 0 10px}
+button{width:100%;padding:8px;border:0;border-radius:9px;background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>מנהל הורדות King</h1>
+<div class="status"><span class="dot" id="dot"></span><span id="st">בודק…</span></div>
+<label><input type="checkbox" id="catch"> לתפוס הורדות אוטומטית</label>
+<small>הורדה של קובץ מהסוגים האלה עוברת למנהל ההורדות. אם הוא סגור, Edge מוריד כרגיל.</small>
+<textarea id="types"></textarea>
+<small>אפשר גם קליק ימני על קישור ← "הורדה עם King"</small>
+<button id="open">פתיחת מנהל ההורדות</button>
+<script src="popup.js"></script>
+</body>
+</html>

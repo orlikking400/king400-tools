@@ -57,6 +57,7 @@
 |---|---|---|
 | [הדלקת NAS](%D7%94%D7%93%D7%9C%D7%A7%D7%AA%20NAS/) | הדלקת ה-NAS מהמחשב (Wake-on-LAN) | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/wake-nas.zip) |
 | [כיבוי NAS](%D7%9B%D7%99%D7%91%D7%95%D7%99%20NAS/) | כיבוי ה-NAS מהמחשב | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/shutdown-nas.zip) |
+| [מנהל הורדות King](%D7%9E%D7%A0%D7%94%D7%9C%20%D7%94%D7%95%D7%A8%D7%93%D7%95%D7%AA%20King/) | הורדה ישירה בכמה חיבורים במקביל, כמו IDM, עם המשך אחרי הפסקה ותוסף ל-Edge | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/king-downloader.zip) |
 | [רופא qBittorrent](%D7%A8%D7%95%D7%A4%D7%90%20qBittorrent/) | רופא qBittorrent - מתקן "שגיאת ק/פ" (I/O error) אוטומטית | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/qbt-doctor.zip) |
 | [מנקה MEGA](%D7%9E%D7%A0%D7%A7%D7%94%20MEGA/) | סורק את חשבון ה-MEGA: כפילויות, מה תופס הכי הרבה מקום, ומחיקה לסל המחזור | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/mega-cleaner.zip) |
 | [בדיקת omgwtfnzbs](%D7%91%D7%93%D7%99%D7%A7%D7%AA%20omgwtfnzbs/) | בודק אם תוכן קיים ב-omgwtfnzbs וניתן עדיין להורדה | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/check-omg.zip) |

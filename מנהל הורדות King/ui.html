@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מנהל הורדות King</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2325a366'/%3E%3Cpath d='M32 12v28m-12-12 12 12 12-12M16 50h32' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#f3f4f7;--card:#fff;--fg:#1c1d21;--mut:#6b6f7a;--line:#e3e5ea;--acc:#25a366;--acc2:#1d8a55;--warn:#d97706;--err:#dc2626;--bar:#e8eaef}
+@media(prefers-color-scheme:dark){:root{--bg:#121316;--card:#1c1d22;--fg:#eceef2;--mut:#9aa0ab;--line:#2c2e35;--bar:#2a2c33}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px 10px}
+header h1{font-size:18px;margin:0;flex:1;display:flex;align-items:center;gap:8px}
+header h1 img{width:26px;height:26px}
+.add{display:flex;gap:8px;padding:0 18px 12px}
+.add input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;direction:ltr;text-align:left}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:9px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.pri:hover{background:var(--acc2)}
+button.icon{padding:5px 9px;font-size:13px}
+.tabs{display:flex;gap:6px;padding:0 18px 10px;flex-wrap:wrap}
+.tabs button{border-radius:20px;padding:4px 12px;font-size:13px}
+.tabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.totals{margin-inline-start:auto;color:var(--mut);font-size:13px;align-self:center}
+#list{padding:0 18px 18px;display:flex;flex-direction:column;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.row1{display:flex;align-items:center;gap:10px}
+.name{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right;unicode-bidi:isolate}
+.n{unicode-bidi:isolate;direction:ltr;display:inline-block}
+.acts{display:flex;gap:5px}
+.bar{position:relative;height:9px;background:var(--bar);border-radius:6px;overflow:hidden;margin:8px 0 6px}
+.seg{position:absolute;top:0;bottom:0;background:var(--acc)}
+.seg.r{border-left:1px solid var(--card)}
+.item.paused .seg{background:var(--warn)} .item.error .seg{background:var(--err)}
+.item.done .bar{display:none}
+.meta{display:flex;gap:14px;color:var(--mut);font-size:12.5px;flex-wrap:wrap}
+.meta b{color:var(--fg);font-weight:600}
+.st{font-weight:600}
+.st.downloading{color:var(--acc)} .st.paused{color:var(--warn)} .st.error{color:var(--err)} .st.done{color:var(--acc2)}
+.err{color:var(--err);font-size:12.5px;margin-top:4px}
+.empty{text-align:center;color:var(--mut);padding:60px 20px}
+.empty b{display:block;font-size:16px;color:var(--fg);margin-bottom:6px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);padding:20px;width:min(520px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h2{margin:0 0 14px;font-size:17px}
+.f{margin-bottom:14px}.f label{display:block;font-weight:600;margin-bottom:5px}.f small{color:var(--mut);display:block;margin-top:4px}
+.f input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;direction:ltr;text-align:left}
+.f .line{display:flex;gap:6px}
+.f input[type=range]{width:100%;accent-color:var(--acc)}
+.dlgbtns{display:flex;gap:8px;justify-content:flex-start;margin-top:6px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2325a366'/%3E%3Cpath d='M32 12v28m-12-12 12 12 12-12M16 50h32' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" alt="">מנהל הורדות King</h1>
+  <button id="bset">⚙ הגדרות</button>
+  <button id="bquit" title="סוגר את מנהל ההורדות. הורדות פעילות ימשיכו בפעם הבאה שתפתחו אותו.">יציאה</button>
+</header>
+<div class="add">
+  <input id="url" placeholder="הדביקו קישור להורדה (אפשר כמה, כל אחד בשורה)" autocomplete="off">
+  <button class="pri" id="badd">⬇ הורדה</button>
+</div>
+<div class="tabs" id="tabs">
+  <button data-f="all" class="on">הכול</button>
+  <button data-f="active">פעילות</button>
+  <button data-f="done">הושלמו</button>
+  <button data-f="stopped">עצורות</button>
+  <span class="totals" id="totals"></span>
+</div>
+<div id="list"></div>
+
+<dialog id="dset">
+  <h2>הגדרות</h2>
+  <div class="f"><label>תיקיית שמירה</label>
+    <div class="line"><input type="text" id="sfolder"><button id="bpick">בחירה…</button></div>
+    <small>אפשר גם תיקייה ב-NAS, למשל Z:\Downloads או \\NAS\Downloads</small></div>
+  <div class="f"><label>חיבורים לכל קובץ: <span id="vconn"></span></label>
+    <input type="range" id="sconn" min="1" max="32">
+    <small>יותר חיבורים = הורדה מהירה יותר. יש שרתים שחוסמים מעל 8–16.</small></div>
+  <div class="f"><label>הורדות במקביל: <span id="vpar"></span></label>
+    <input type="range" id="spar" min="1" max="10"></div>
+  <div class="f"><label><input type="checkbox" id="sstart"> להפעיל עם Windows (ברקע, בשביל התוסף)</label></div>
+  <div class="dlgbtns"><button class="pri" id="bsave">שמירה</button><button id="bcancel">ביטול</button></div>
+</dialog>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+let state = {downloads: [], settings: {}}, filter = 'all', busy = false;
+
+const api = async (p, body) => {
+  const r = await fetch('/api/' + p, body === undefined ? {} :
+    {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+};
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 2600); };
+const size = n => { if (n == null) return '?'; const u = ['B','KB','MB','GB','TB']; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return '<span class="n">' + (i < 2 ? n.toFixed(0) : n.toFixed(i > 2 ? 2 : 1)) + ' ' + u[i] + '</span>'; };
+const rate = n => size(n).replace('</span>', '/s</span>');
+const time = s => { if (s == null || !isFinite(s)) return ''; s = Math.round(s); if (s < 60) return s + ' שנ׳'; if (s < 3600) return Math.floor(s/60) + ' דק׳ ' + (s%60) + ' שנ׳'; return Math.floor(s/3600) + ' שע׳ ' + Math.floor(s%3600/60) + ' דק׳'; };
+const ST = {queued: 'בתור', probing: 'מתחבר…', downloading: 'מוריד', paused: 'מושהה', done: 'הושלם', error: 'שגיאה', canceled: 'בוטל'};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function render() {
+  const all = state.downloads;
+  const show = all.filter(d => filter === 'all' || (filter === 'active' && ['queued','probing','downloading'].includes(d.status))
+    || (filter === 'done' && d.status === 'done') || (filter === 'stopped' && ['paused','error'].includes(d.status)));
+  const act = all.filter(d => d.status === 'downloading');
+  const sp = act.reduce((a, d) => a + d.speed, 0);
+  $('#totals').innerHTML = act.length ? `${act.length} מורידות · ${rate(sp)}` : '';
+  if (!show.length) {
+    $('#list').innerHTML = all.length ? '<div class="empty">אין הורדות בתצוגה הזו</div>'
+      : '<div class="empty"><b>אין עדיין הורדות</b>הדביקו קישור למעלה, או לחצו קליק ימני על קישור ב-Edge ← "הורדה עם King"</div>';
+    return;
+  }
+  $('#list').innerHTML = show.map(d => {
+    const pct = d.size ? d.got / d.size * 100 : 0;
+    const segs = d.segs.length ? d.segs.map(([s, p, e]) => `<div class="seg r" style="right:${s*100}%;width:${(p-s)*100}%"></div>`).join('')
+      : `<div class="seg" style="right:0;width:${pct}%"></div>`;
+    const btns = [];
+    if (['downloading','probing','queued'].includes(d.status)) btns.push(['pause','⏸','השהיה']);
+    if (['paused','error'].includes(d.status)) btns.push(['resume','▶','המשך']);
+    if (d.status === 'done') btns.push(['open','פתיחה','פתיחת הקובץ']);
+    btns.push(['folder','📁','פתיחת התיקייה']);
+    if (d.status === 'error' || (d.status === 'paused' && !d.resumable)) btns.push(['restart','↻','התחלה מחדש']);
+    btns.push([d.status === 'done' ? 'remove' : 'cancel','✕', d.status === 'done' ? 'הסרה מהרשימה (הקובץ נשאר)' : 'ביטול ומחיקת החלק שירד']);
+    let meta = `<span class="st ${d.status}">${ST[d.status] || d.status}</span>`;
+    if (d.status === 'done') meta += `<span>${size(d.size)}</span>`;
+    else {
+      meta += `<span><b>${size(d.got)}</b> מתוך ${size(d.size)}${d.size ? ' · ' + pct.toFixed(1) + '%' : ''}</span>`;
+      if (d.status === 'downloading') meta += `<span><b>${rate(d.speed)}</b></span><span>נשאר ${time(d.eta)}</span><span>${d.conns} חיבורים</span>`;
+      if (d.size && !d.resumable && d.status !== 'queued' && d.status !== 'probing') meta += `<span>⚠ השרת לא תומך בהמשך הורדה</span>`;
+    }
+    meta += `<span dir="ltr" title="${esc(d.url)}">${esc(d.folder)}</span>`;
+    return `<div class="item ${d.status}">
+      <div class="row1"><div class="name" title="${esc(d.name || d.url)}">${esc(d.name || d.url)}</div>
+      <div class="acts">${btns.map(([a, t, h]) => `<button class="icon" data-id="${d.id}" data-a="${a}" title="${h}">${t}</button>`).join('')}</div></div>
+      <div class="bar">${segs}</div>
+      <div class="meta">${meta}</div>
+      ${d.error ? `<div class="err">${esc(d.error)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function refresh() {
+  if (busy) return;
+  try { state = await api('state'); render(); }
+  catch { $('#list').innerHTML = '<div class="empty"><b>מנהל ההורדות סגור</b>פתחו אותו שוב מהקיצור.</div>'; }
+}
+
+async function add() {
+  const urls = $('#url').value.split(/\s+/).filter(u => /^(https?|ftp):\/\//i.test(u));
+  if (!urls.length) { toast('הדביקו קישור שמתחיל ב-http'); return; }
+  try { await api('add', {urls}); $('#url').value = ''; toast(urls.length > 1 ? `נוספו ${urls.length} הורדות` : 'ההורדה נוספה'); refresh(); }
+  catch (e) { toast(e.message); }
+}
+$('#badd').onclick = add;
+$('#url').addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+$('#url').addEventListener('paste', () => setTimeout(() => { if (/^(https?|ftp):\/\/\S+$/i.test($('#url').value.trim())) add(); }, 50));
+
+$('#list').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  busy = true;
+  try { await api('action', {id: b.dataset.id, action: b.dataset.a}); } catch (err) { toast(err.message); }
+  busy = false; refresh();
+});
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-f]'); if (!b) return;
+  filter = b.dataset.f; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); render();
+});
+
+// הגדרות
+const sync = () => { $('#vconn').textContent = $('#sconn').value; $('#vpar').textContent = $('#spar').value; };
+$('#bset').onclick = () => {
+  const s = state.settings; $('#sfolder').value = s.folder; $('#sconn').value = s.connections; $('#spar').value = s.parallel; $('#sstart').checked = !!s.startup; sync(); $('#dset').showModal();
+};
+$('#sconn').oninput = $('#spar').oninput = sync;
+$('#bpick').onclick = async () => { try { const r = await api('pickfolder', {folder: $('#sfolder').value}); if (r.folder) $('#sfolder').value = r.folder; } catch (e) { toast(e.message); } };
+$('#bcancel').onclick = () => $('#dset').close();
+$('#bsave').onclick = async () => {
+  try { await api('settings', {folder: $('#sfolder').value.trim(), connections: +$('#sconn').value, parallel: +$('#spar').value, startup: $('#sstart').checked}); $('#dset').close(); toast('נשמר'); refresh(); }
+  catch (e) { toast(e.message); }
+};
+$('#bquit').onclick = async () => { if (!confirm('לסגור את מנהל ההורדות? הורדות פעילות ימשיכו בפעם הבאה שתפתחו אותו.')) return; try { await api('quit', {}); } catch {} window.close(); };
+
+refresh(); setInterval(refresh, 700);
+</script>
+</body>
+</html>
