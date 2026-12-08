@@ -10,7 +10,7 @@
 הפעלה:  pythonw king_downloader.pyw            (פותח את החלון)
         pythonw king_downloader.pyw --background (רק ברקע, בשביל התוסף)
 """
-import json, os, re, sys, time, threading, uuid, shutil, subprocess, socket, webbrowser
+import json, os, re, sys, time, threading, uuid, shutil, subprocess, socket, webbrowser, base64, struct
 import urllib.request, urllib.parse, urllib.error, http.client
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from email.message import Message
@@ -87,6 +87,105 @@ def human(n):
         n /= 1024
 
 
+# ---------------------------------------------------------------- MEGA
+# קישורי MEGA מוצפנים: מקבלים מה-API כתובת הורדה זמנית, ומפענחים AES-CTR תוך כדי הורדה.
+MEGA_RE = re.compile(r"https?://(?:www\.)?mega(?:\.co)?\.nz/(?:file/([\w-]{8,})#([\w-]{40,})|#!([\w-]{8,})!([\w-]{40,}))")
+MEGA_API = os.environ.get("KDL_MEGA_API", "https://g.api.mega.co.nz/cs")
+
+
+class MegaError(Exception):
+    pass
+
+
+def _aes_backend():
+    try:
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+        return "cryptography"
+    except ImportError:
+        pass
+    try:
+        from Crypto.Cipher import AES  # noqa
+        return "pycryptodome"
+    except ImportError:
+        return None
+
+
+def aes_ctr(key, iv8, offset):
+    """מפענח AES-CTR שמתחיל מכל מיקום בקובץ (גם באמצע בלוק)."""
+    block, skip = divmod(offset, 16)
+    if _aes_backend() == "cryptography":
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+        d = Cipher(algorithms.AES(key), modes.CTR(iv8 + struct.pack(">Q", block))).decryptor()
+        fn = d.update
+    else:
+        from Crypto.Cipher import AES
+        c = AES.new(key, AES.MODE_CTR, nonce=iv8, initial_value=block)
+        fn = c.decrypt
+    if skip:
+        fn(b"\0" * skip)
+    return fn
+
+
+def aes_cbc_decrypt(key, data):
+    if _aes_backend() == "cryptography":
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+        d = Cipher(algorithms.AES(key), modes.CBC(b"\0" * 16)).decryptor()
+        return d.update(data) + d.finalize()
+    from Crypto.Cipher import AES
+    return AES.new(key, AES.MODE_CBC, iv=b"\0" * 16).decrypt(data)
+
+
+def b64url(s):
+    s = s.replace("-", "+").replace("_", "/").replace(",", "")
+    return base64.b64decode(s + "=" * (-len(s) % 4))
+
+
+def mega_parse(url):
+    m = MEGA_RE.match(url.strip())
+    if not m:
+        if re.match(r"https?://(?:www\.)?mega(?:\.co)?\.nz/(folder|#F!)", url):
+            raise MegaError("קישורי תיקייה של MEGA עוד לא נתמכים. פתחו את התיקייה והעתיקו קישור לכל קובץ.")
+        return None
+    handle = m.group(1) or m.group(3)
+    raw = b64url(m.group(2) or m.group(4))
+    if len(raw) != 32:
+        raise MegaError("המפתח בקישור MEGA לא שלם. העתיקו את הקישור המלא, כולל מה שאחרי #.")
+    a = struct.unpack(">8I", raw)
+    key = struct.pack(">4I", a[0] ^ a[4], a[1] ^ a[5], a[2] ^ a[6], a[3] ^ a[7])
+    iv8 = struct.pack(">2I", a[4], a[5])
+    return handle, key, iv8
+
+
+MEGA_ERRORS = {-2: "בקשה לא תקינה ל-MEGA.", -9: "הקובץ לא נמצא ב-MEGA (נמחק או שהקישור שגוי).",
+               -11: "אין גישה לקובץ ב-MEGA.", -16: "הקובץ נחסם ב-MEGA.",
+               -17: "MEGA הגבילו את כמות ההורדה. נסו שוב מאוחר יותר.",
+               -18: "MEGA לא זמינים כרגע. נסו שוב עוד כמה דקות."}
+
+
+def mega_api(handle):
+    body = json.dumps([{"a": "g", "g": 1, "ssl": 0, "p": handle}]).encode()
+    req = urllib.request.Request(f"{MEGA_API}?id={int(time.time())}", data=body,
+                                 headers={"Content-Type": "application/json", "User-Agent": UA_DEFAULT})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        res = json.loads(r.read())
+    res = res[0] if isinstance(res, list) else res
+    if isinstance(res, int):
+        raise MegaError(MEGA_ERRORS.get(res, f"שגיאה מ-MEGA ({res})."))
+    if res.get("e"):
+        raise MegaError(MEGA_ERRORS.get(res["e"], f"שגיאה מ-MEGA ({res['e']})."))
+    return res
+
+
+def mega_name(key, at):
+    try:
+        plain = aes_cbc_decrypt(key, b64url(at)).rstrip(b"\0")
+        if plain.startswith(b"MEGA"):
+            return json.loads(plain[4:].decode("utf-8", "replace")).get("n")
+    except Exception:
+        pass
+    return None
+
+
 # ---------------------------------------------------------------- הורדה
 class Download:
     def __init__(self, url, folder, filename=None, headers=None):
@@ -101,6 +200,8 @@ class Download:
         self.error = ""
         self.segments = []            # [{"s":start, "e":end, "p":next byte}]
         self.done_single = 0          # להורדה בלי חלוקה
+        self.mega = False             # קישור MEGA (מוצפן)
+        self._gurl = None             # כתובת הורדה זמנית של MEGA
         self.added = time.time()
         self.finished = None
         # בזמן ריצה בלבד
@@ -113,7 +214,7 @@ class Download:
     # --- שמירה
     def to_json(self):
         return {k: getattr(self, k) for k in ("id", "url", "folder", "filename", "headers", "size", "resumable",
-                                              "status", "error", "segments", "done_single", "added", "finished")}
+                                              "status", "error", "segments", "done_single", "added", "finished", "mega")}
 
     @classmethod
     def from_json(cls, j):
@@ -147,7 +248,19 @@ class Download:
                 "conns": self.active_conns, "added": self.added, "finished": self.finished}
 
     # --- רשת
+    def _mega_url(self):
+        if not self._gurl:
+            info = mega_api(mega_parse(self.url)[0])
+            self._gurl = info.get("g")
+            if not self._gurl:
+                raise MegaError("MEGA לא החזירו כתובת הורדה.")
+        return self._gurl
+
     def _open(self, rng=None, timeout=30):
+        if self.mega:
+            m = re.match(r"bytes=(\d+)-(\d*)", rng or "bytes=0-")
+            url = self._mega_url() + f"/{m.group(1)}-{m.group(2) or (self.size - 1)}"
+            return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA_DEFAULT}), timeout=timeout)
         h = {"User-Agent": self.headers.get("User-Agent") or UA_DEFAULT, "Accept": "*/*",
              "Accept-Encoding": "identity"}
         for k in ("Referer", "Cookie"):
@@ -158,9 +271,32 @@ class Download:
         req = urllib.request.Request(self.url, headers=h)
         return urllib.request.urlopen(req, timeout=timeout)
 
+    def probe_mega(self, parsed):
+        handle, key, iv8 = parsed
+        if not _aes_backend():
+            raise MegaError("כדי להוריד מ-MEGA צריך רכיב הצפנה: הריצו פעם אחת את 'התקנה ראשונה.bat'.")
+        info = mega_api(handle)
+        self.mega = True
+        self.resumable = True
+        self.size = int(info["s"])
+        self._gurl = info.get("g")
+        if not self.filename:
+            name = safe_name(mega_name(key, info.get("at", "")) or handle)
+            with lock:
+                os.makedirs(self.folder, exist_ok=True)
+                self.filename = os.path.basename(unique_path(self.folder, name))
+
     def probe(self):
+        parsed = mega_parse(self.url)
+        if parsed:
+            return self.probe_mega(parsed)
         r = self._open("bytes=0-")
         try:
+            ct = (r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            path = urllib.parse.urlparse(r.geturl()).path.lower()
+            if ct in ("text/html", "application/xhtml+xml") and not path.endswith((".htm", ".html")):
+                raise ValueError("זה קישור לדף אינטרנט ולא לקובץ. פתחו אותו בדפדפן ולחצו שם על כפתור ההורדה, "
+                                 "או השתמשו בתוסף ל-Edge.")
             cr = r.headers.get("Content-Range") or ""
             m = re.search(r"/(\d+)", cr)
             if r.status == 206 and m:
@@ -292,7 +428,11 @@ class Download:
                     continue
                 try:
                     r = self._open(f"bytes={seg['p']}-{seg['e']}")
-                    if r.status != 206:
+                    dec = None
+                    if self.mega:
+                        _, key, iv8 = mega_parse(self.url)
+                        dec = aes_ctr(key, iv8, seg["p"])
+                    if r.status != 206 and not (self.mega and r.status == 200):
                         r.close()
                         raise IOError("השרת הפסיק לתמוך בהמשך הורדה")
                     with lock:
@@ -310,6 +450,8 @@ class Download:
                                     if room <= 0:
                                         break
                                     b = b[:room]
+                                    if dec:
+                                        b = dec(b)
                                     f.write(b)
                                     seg["p"] += len(b)
                                 self._tick(len(b))
@@ -319,6 +461,11 @@ class Download:
                             self.active_conns -= 1
                         r.close()
                 except Exception as e:
+                    if self.mega:
+                        self._gurl = None      # כתובת ההורדה של MEGA אולי פגה - מבקשים חדשה
+                        if isinstance(e, MegaError) or (isinstance(e, urllib.error.HTTPError) and e.code == 509):
+                            errors.append(e)
+                            return
                     tries += 1
                     if tries > 8:
                         errors.append(e)
@@ -374,6 +521,10 @@ class Download:
 
 
 def friendly_error(e):
+    if isinstance(e, (MegaError, ValueError)):
+        return str(e)
+    if isinstance(e, urllib.error.HTTPError) and e.code == 509:
+        return "MEGA הגבילו את כמות ההורדה למשתמש בלי חשבון (509). נסו שוב בעוד כמה שעות."
     if isinstance(e, urllib.error.HTTPError):
         return {403: "אין הרשאה (403). ייתכן שהקישור פג תוקף - נסו שוב מהאתר.",
                 404: "הקובץ לא נמצא (404).", 410: "הקישור כבר לא קיים (410).",
