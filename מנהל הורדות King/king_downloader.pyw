@@ -16,13 +16,13 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from email.message import Message
 
 APP = "king-downloader"
-VERSION = "1.3"
+VERSION = "1.4"
 PORT = 9614
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "KingDownloader")
 STATE_FILE = os.path.join(DATA_DIR, "downloads.json")
 PART_EXT = ".kdl"
-CHUNK = 256 * 1024
+CHUNK = 1024 * 1024
 MIN_SPLIT = 2 * 1024 * 1024          # לא מפצלים חלק שנשארו בו פחות מ-2MB
 UA_DEFAULT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/131.0 Safari/537.36 Edg/131.0")
@@ -650,14 +650,18 @@ class Download:
                                 b = r.read(CHUNK)
                                 if not b:
                                     break
+                                # רק בדיקת הגבול ועדכון ההתקדמות תחת נעילה. הפענוח והכתיבה מחוץ לה,
+                                # כדי שכל החיבורים יעבדו במקביל. (חלק שמתפצל תמיד נחתך לפחות 2MB
+                                # אחרי המיקום הנוכחי, יותר מגוש אחד, ולכן אין חפיפה.)
                                 with lock:
                                     room = seg["e"] + 1 - seg["p"]
-                                    if room <= 0:
-                                        break
-                                    b = b[:room]
-                                    if dec:
-                                        b = dec(b)
-                                    f.write(b)
+                                if room <= 0:
+                                    break
+                                b = b[:room]
+                                if dec:
+                                    b = dec(b)
+                                f.write(b)
+                                with lock:
                                     seg["p"] += len(b)
                                 self._tick(len(b))
                                 tries = 0
