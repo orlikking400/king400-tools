@@ -16,7 +16,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from email.message import Message
 
 APP = "king-downloader"
-VERSION = "1.1"
+VERSION = "1.2"
 PORT = 9614
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "KingDownloader")
@@ -77,6 +77,30 @@ def name_from_headers(headers, url):
             return safe_name(fn)
     path = urllib.parse.urlparse(url).path
     return safe_name(os.path.basename(path.rstrip("/")) or urllib.parse.urlparse(url).netloc)
+
+
+def preallocate(path, size):
+    """קובע את גודל הקובץ בלי לכתוב אפסים.
+    ב-Windows ‏f.truncate() ממלא את כל הקובץ באפסים (40GB = כמה דקות המתנה). במקום זה מסמנים
+    את הקובץ כ"דליל" (sparse) וקובעים את סופו ישירות, כך שזה לוקח שבריר שנייה."""
+    mode = "r+b" if os.path.exists(path) else "w+b"
+    if os.name != "nt":
+        with open(path, mode) as f:
+            f.truncate(size)
+        return
+    import ctypes, msvcrt
+    from ctypes import wintypes
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.DeviceIoControl.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD,
+                                    wintypes.LPVOID, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD), wintypes.LPVOID]
+    k32.SetFilePointerEx.argtypes = [wintypes.HANDLE, ctypes.c_longlong, ctypes.POINTER(ctypes.c_longlong), wintypes.DWORD]
+    k32.SetEndOfFile.argtypes = [wintypes.HANDLE]
+    with open(path, mode) as f:
+        h = wintypes.HANDLE(msvcrt.get_osfhandle(f.fileno()))
+        ret = wintypes.DWORD()
+        k32.DeviceIoControl(h, 0x900C4, None, 0, None, 0, ctypes.byref(ret), None)  # FSCTL_SET_SPARSE; אם לא נתמך (NAS) ממשיכים
+        if not k32.SetFilePointerEx(h, size, None, 0) or not k32.SetEndOfFile(h):
+            raise ctypes.WinError(ctypes.get_last_error())
 
 
 def human(n):
@@ -358,11 +382,11 @@ class Download:
             if self.resumable and self.size:
                 if not self.segments or not os.path.exists(part):
                     self.plan_segments(int(settings["connections"]))
-                    with open(part, "wb") as f:
-                        f.truncate(self.size)
+                    if os.path.exists(part):
+                        os.remove(part)
+                    preallocate(part, self.size)
                 elif os.path.getsize(part) != self.size:
-                    with open(part, "r+b") as f:
-                        f.truncate(self.size)
+                    preallocate(part, self.size)
                 self.status = "downloading"
                 self._run_segmented(part)
             else:
