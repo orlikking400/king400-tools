@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- טלוויזיה עם כפתור הפעלה: כמו האייקון של הגרסה באתר -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0E1117" android:pathData="M0,0h108v108h-108z"/>
+    <path android:strokeColor="#C8CDD7" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M41,14L54,28L67,14"/>
+    <path android:fillColor="#242936" android:pathData="M24,28h60a8,8 0,0 1,8 8v40a8,8 0,0 1,-8 8h-60a8,8 0,0 1,-8 -8v-40a8,8 0,0 1,8 -8z"/>
+    <path android:fillColor="#E0322B" android:pathData="M27,33h54a5,5 0,0 1,5 5v36a5,5 0,0 1,-5 5h-54a5,5 0,0 1,-5 -5v-36a5,5 0,0 1,5 -5z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M47,45L47,67L66,56Z"/>
+</vector>
