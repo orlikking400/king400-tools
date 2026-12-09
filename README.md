@@ -77,6 +77,7 @@
 | [מחסן King - אנדרואיד](%D7%9E%D7%97%D7%A1%D7%9F%20King%20-%20%D7%90%D7%A0%D7%93%D7%A8%D7%95%D7%90%D7%99%D7%93/) | מנהל סיסמאות ורישיונות לטלפון, מוצפן ונשמר רק במכשיר | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/king-vault-android.zip) |
 | [מטשטש - אנדרואיד](%D7%9E%D7%98%D7%A9%D7%98%D7%A9%20-%20%D7%90%D7%A0%D7%93%D7%A8%D7%95%D7%90%D7%99%D7%93/) | טשטוש פנים ופרטים אישיים בתמונה לפני שליחה | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/blur-android.zip) |
 | [מד שינה - אנדרואיד](%D7%9E%D7%93%20%D7%A9%D7%99%D7%A0%D7%94%20-%20%D7%90%D7%A0%D7%93%D7%A8%D7%95%D7%90%D7%99%D7%93/) | לוחצים לפני השינה ובבוקר, ומקבלים כמה ישנת | [⬇️ APK](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Sleep-Timer-Android.apk) |
+| [מה עם הסדרה? - אנדרואיד](%D7%9E%D7%94%20%D7%A2%D7%9D%20%D7%94%D7%A1%D7%93%D7%A8%D7%94%20-%20%D7%90%D7%A0%D7%93%D7%A8%D7%95%D7%90%D7%99%D7%93/) | מקלידים שם של סדרה ומקבלים כמה עונות, האם משודרת, האם תהיה עונה חדשה וכמה פרקים | [⬇️ APK](https://github.com/orlikking400/king400-tools/raw/main/downloads/programs/Series-Android.apk) |
 | [King ל-Edge - תוסף](King%20%D7%9C-Edge%20-%20%D7%AA%D7%95%D7%A1%D7%A3/) | מילוי סיסמאות ב-Edge מתוך הגיבוי של מחסן King | [⬇️ ZIP](https://github.com/orlikking400/king400-tools/raw/main/downloads/king-edge-extension.zip) |
 
 ## ⬇️ תוכנות מוכנות להורדה
